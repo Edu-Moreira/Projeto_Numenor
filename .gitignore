@@ -1,0 +1,8 @@
+__pycache__/
+backup_*/
+# Preços do Yahoo: cada execução baixa os seus
+dados/precos.csv
+dados/rendimentos.csv
+dados/efa.csv
+# Gerada por PAGINA.py
+fundo_numenor.html

@@ -1,0 +1,72 @@
+name: Atualizar cota
+
+on:
+  schedule:
+    # Horários em UTC. Nova York fecha às 20h ou 21h UTC, conforme o horário de verão.
+    - cron: "37 22 * * 1-5"   # depois do fechamento
+    - cron: "17 11 * * 2-6"   # manhã seguinte: segunda chance e correções do Yahoo
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atualizar-cota
+  cancel-in-progress: false
+
+jobs:
+  cota:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write         # grava a cota nova no repositório
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Acrescentar os pregões novos
+        run: python -W ignore ATUALIZAR.py
+      - name: Gerar a página
+        run: |
+          python PAGINA.py
+          mkdir site
+          cp fundo_numenor.html site/index.html
+      - name: Gravar a cota
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dados/cota.csv dados/carteiras.csv dados/decisoes.csv
+          if git diff --cached --quiet; then
+            echo "Nenhum pregão novo."
+          else
+            git commit -m "Cota de $(tail -n 1 dados/cota.csv | cut -d, -f1)"
+            git push
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pagina
+          path: site
+          retention-days: 7
+      - if: vars.PUBLICAR_PAGINA == 'sim'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  pagina:
+    # Só publica se a variável PUBLICAR_PAGINA do repositório for "sim"
+    if: vars.PUBLICAR_PAGINA == 'sim'
+    needs: cota
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - id: publicar
+        uses: actions/deploy-pages@v5
