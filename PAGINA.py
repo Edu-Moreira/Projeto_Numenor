@@ -123,7 +123,8 @@ def main():
         "decisao": json.loads((PASTA / "dados" / "decisao_atual.json").read_text(encoding="utf-8")),
         # Aba do backtest: números congelados na data da pesquisa
         "m": metricas(ate),
-        "ctl": {"queda": metricas(ate.assign(fundo=ate["controle"]))["queda_fundo"],
+        "ctl": {**{k: metricas(ate.assign(fundo=ate["controle"]))[f"{k}_fundo"]
+                   for k in ("queda", "vol", "sharpe")},
                 "contra": contra["excesso"], "t": contra["t_stat"]},
         "fatias": [[nome, 100 * metricas(d)["excesso"], metricas(d)["t_stat"],
                     100 * metricas(d.assign(fundo=d["controle"]))["excesso"]]

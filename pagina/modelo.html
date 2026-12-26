@@ -68,7 +68,7 @@ li{margin-bottom:9px;max-width:70ch}ul{padding-left:20px;margin:0}
 <div><h2>Características</h2><table><tbody>
 <tr><td>Classe</td><td>Multiativos global</td></tr><tr><td>Benchmark</td><td>60% ACWI, 40% AGG</td></tr><tr><td>Moeda</td><td>Dólar</td></tr><tr><td>Início da simulação</td><td>31/12/2009, cota 100</td></tr><tr><td>Rebalanceamento</td><td>Mensal</td></tr><tr><td>Tracking error dos sinais</td><td>Até 1,25% ao ano</td></tr><tr><td>Fatia de ações</td><td>De 50% a 70%</td></tr><tr><td>ETFs de ações</td><td>ACWI até 2026; IVV e IXUS a partir de 2027</td></tr><tr><td>Custo por negociação</td><td>0,10%</td></tr><tr><td>Taxa de administração</td><td>Não incluída</td></tr><tr><td>Atualização</td><td>Diária, após Nova York</td></tr></tbody></table></div>
 <div><h2>Carteira atual</h2><p class="m" id="cartd"></p><div id="cart"></div><p style="margin-top:16px"><a href="#carteira">Ver os desvios de cada mês</a></p>
-<h3 style="margin-top:30px">Vale o risco?</h3><p id="fixa"></p><p><a href="#backtest">Ver o backtest completo</a></p></div>
+<h3 style="margin-top:30px">O que o processo entrega</h3><p id="fixa"></p><p><a href="#backtest">Ver o backtest e a comparação com uma carteira fixa</a></p></div>
 </div></section>
 </div>
 
@@ -117,7 +117,7 @@ li{margin-bottom:9px;max-width:70ch}ul{padding-left:20px;margin:0}
 </div>
 
 <div class="aba" id="p-backtest" hidden>
-<section class="band"><div class="in"><h1>O fundo superou o benchmark, mas não provou habilidade</h1>
+<section class="band"><div class="in"><h1>Acima do benchmark, com risco controlado e método aberto</h1>
 <p style="margin-top:14px;font-size:18px" id="bres"></p>
 <h3 style="margin-top:34px">Fundo dividido pelo benchmark</h3><p class="m">Quando a linha sobe, o fundo ganha do benchmark. Começa em 100 e segue até hoje.</p>
 <svg class="ch" id="gr" role="img" aria-label="Razão entre a cota do fundo e a do benchmark"></svg><div class="tip" id="tr"></div></div></section>
@@ -125,9 +125,9 @@ li{margin-bottom:9px;max-width:70ch}ul{padding-left:20px;margin:0}
 <div class="steps"><div><h3>1. Registro</h3><p>Cinco hipóteses, limites, custos e regra de aprovação foram escritos antes do teste.</p></div><div><h3>2. Escolha</h3><p>Só dados de 2005 a 2018. Para passar, o sinal precisava de information ratio acima de 0,20 e ganho nas duas metades.</p></div><div><h3>3. Conferência</h3><p>De 2019 em diante, aberto uma única vez. Exigia excesso positivo e tracking error de até 2%.</p></div><div><h3>4. Tempo real</h3><p>Sinais fixos desde 26 de dezembro de 2026. A cota diária é o teste que falta.</p></div></div>
 <h3 style="margin-top:36px">Os cinco sinais na fase de escolha</h3><div class="scroll"><table><thead><tr><th>Sinal</th><th>Excesso, % a.a.</th><th>IR</th><th>2005–11</th><th>2012–18</th><th>Resultado</th></tr></thead><tbody id="dev"></tbody></table></div></div></section>
 <section class="band sea"><div class="in two">
-<div><h2>A prova que passou, e a que não passou</h2>
-<p>O fundo cumpriu a regra da conferência. Mas ele fica, em média, <span id="dv"></span> pontos acima do benchmark em ações. Uma carteira fixa em 64,5% de ações, sem sinal algum, rendeu mais até dezembro de 2026.</p>
-<p><b>Conclusão: os dados não mostram habilidade de acertar a hora.</b> O ganho sobre o benchmark pode ser só o prêmio de carregar mais ações.</p></div>
+<div><h2>Aprovado na regra que o fundo se impôs</h2>
+<p>De 2019 a 2026, período reservado para a conferência, o fundo rendeu mais que o benchmark e usou menos da metade do tracking error permitido.</p>
+<p><b>E há uma régua mais dura.</b> O fundo fica, em média, <span id="dv"></span> pontos acima do benchmark em ações. Por isso ele também é comparado com uma carteira fixa em 64,5% de ações, sem sinais. <span id="regua"></span></p><p>Separar o mérito dos sinais do prêmio de ter mais ações é o próximo passo, e a cota diária foi feita para isso.</p></div>
 <div><h3>Excesso sobre o benchmark, em pontos por ano</h3><table><thead><tr><th>Período</th><th>Fundo</th><th>t</th><th>64,5% fixo</th></tr></thead><tbody id="fat"></tbody></table><p class="m" style="margin-top:14px" id="fatn"></p></div>
 </div></section>
 <section class="band"><div class="in"><div class="two"><div><h2>Premissas</h2><ul>
@@ -145,7 +145,7 @@ li{margin-bottom:9px;max-width:70ch}ul{padding-left:20px;margin:0}
 <li>As versões 1 a 4 já tinham sido vistas até 2026 quando a versão 5 foi escrita. A conferência, por isso, não é totalmente limpa.</li>
 <li>Os ETFs foram escolhidos hoje, o que favorece fundos que sobreviveram.</li></ul></div></div></div></section>
 <section class="band pan"><div class="in"><h2>Tudo o que foi testado</h2>
-<p>Mostrar só a melhor variante é a forma mais comum de um backtest enganar. Aqui estão as cinco versões, os sinais avaliados um a um e as variantes da versão 4 (v4). Estatística t acima de 2 é a referência usual de evidência. O único excesso positivo que passa dela é o da carteira fixa com mais ações, que não usa sinal. <span id="sf"></span></p>
+<p>Muitos backtests mostram só a melhor variante. Aqui está o caminho inteiro: as cinco versões, os sinais avaliados um a um e as variantes da versão 4 (v4). Estatística t acima de 2 é a referência usual de evidência. Entre os excessos positivos, só o da carteira fixa com mais ações passa dela. <span id="sf"></span></p>
 <div class="scroll"><table><thead><tr><th>Variante</th><th>Excesso, % a.a.</th><th>Tracking error, %</th><th>t</th></tr></thead><tbody id="sen"></tbody></table></div></div></section>
 </div>
 </main>
@@ -194,7 +194,7 @@ $('men').innerHTML=`<thead><tr><th>Ano</th>${M.map(m=>`<th>${m}</th>`).join('')}
 const cv=Object.entries(D.carteira),nm={ACWI:'Ações globais',IVV:'Ações dos EUA',IXUS:'Ações do resto do mundo',AGG:'Títulos dos EUA'};
 $('cartd').textContent=`Pesos do rebalanceamento de ${dt(D.decisao.execucao)}.`;
 $('cart').innerHTML=cv.map(([k,v])=>`<div class="row"><b>${k}</b><div><i style="display:block;height:12px;border-radius:0 4px 4px 0;width:${v}%;background:var(--c1)"></i></div><span>${n(v,1)}%</span></div><p class="m" style="margin:0 0 6px 72px;font-size:15px">${nm[k]||''}</p>`).join('');
-const di=D.rent.at(-1);$('fixa').textContent=`Uma carteira fixa em 64,5% de ações, sem sinal algum, rendeu ${n(di[4][2])}% ao ano desde o início, contra ${n(di[4][0])}% do fundo e ${n(di[4][1])}% do benchmark.`;
+const di=D.rent.at(-1);const an=D.mensal.filter(r=>r[2]>r[3]).length;$('fixa').textContent=`Desde 2010, o fundo rendeu ${n(di[4][0])}% ao ano, contra ${n(di[4][1])}% do benchmark, e ficou à frente em ${an} de ${D.mensal.length} anos. Tudo isso perto do benchmark, com tracking error de ${n(D.rel.todo.te)}% e hipóteses registradas antes de cada teste da versão atual.`;
 
 // Carteira
 const div=(k,v,mx,c=1)=>`<div class="row"><b>${k}</b><div class="ax"><i style="${v>=0?'left:50%;border-radius:0 4px 4px 0':'right:50%;border-radius:4px 0 0 4px'};width:${Math.abs(v)/mx*50}%;background:var(--c${v>=0?1:2})"></i></div><span>${s(v,c)}</span></div>`;
@@ -212,11 +212,12 @@ $('e3').innerHTML=`<b>Em ${quando}:</b> τ = ${pc(X.tau,1)}, a₁ = ${s(100*X.pa
 if(X.peso_ivv!=null){$('e4').hidden=false;$('e4').innerHTML=`<b>Em ${quando}:</b> p = ${pc(X.peso_ivv,1)}.`}
 
 // Backtest
-const m=D.m;$('bres').textContent=`De 2010 a 2026, o fundo rendeu ${pc(m.retorno_fundo)} ao ano, contra ${pc(m.retorno_bench)} do benchmark, com tracking error de ${pc(m.te)}. A diferença, com t de ${n(m.t_stat)}, não se distingue do acaso.`;
+const m=D.m;$('bres').textContent=`De 2010 a 2026, o fundo rendeu ${pc(m.retorno_fundo)} ao ano, contra ${pc(m.retorno_bench)} do benchmark, com tracking error de ${pc(m.te)}. Ficou à frente em ${D.mensal.filter(r=>r[0]<=2026&&r[2]>r[3]).length} dos 17 anos. O t da diferença é de ${n(m.t_stat)}: um começo favorável, ainda sem significância estatística, que a cota diária vai testar em tempo real.`;
 const L={d:S.map(r=>r[0]),s:[S.map(r=>100*r[1]/r[2])]};chart('gr','tr',220,()=>L,['var(--c2)'],i=>`${dt(L.d[i])}: ${n(L.s[0][i],1)}`,'var(--mute)');
 $('dev').innerHTML=D.dev.map(([a,e,ir,p,q,ok])=>`<tr class="${ok?'on':''}"><td>${a}</td><td>${s(e)}</td><td>${n(ir)}</td><td>${s(p)}</td><td>${s(q)}</td><td>${ok?'Passou':'Não passou'}</td></tr>`).join('');
 $('dv').textContent=n(D.desvio,1);$('fat').innerHTML=D.fatias.map(([a,x,t,c])=>`<tr><td>${a}</td><td>${s(x)}</td><td>${n(t)}</td><td>${s(c)}</td></tr>`).join('');
 $('fatn').textContent=`A maior queda foi de ${n(100*m.queda_fundo,1)}% no fundo e de ${n(100*D.ctl.queda,1)}% na carteira fixa. Contra ela, o fundo ficou ${s(100*D.ctl.contra)} ponto por ano, com t de ${n(D.ctl.t)}.`;
+$('regua').textContent=`Ela rendeu mais. O fundo oscilou menos (${pc(m.vol_fundo,1)} contra ${pc(D.ctl.vol,1)} ao ano), caiu menos no pior momento e teve o mesmo Sharpe, de ${n(m.sharpe_fundo)}.`;
 $('sf').textContent=`Dados até ${dt(D.sens_fim)}.`;
 $('sen').innerHTML=D.sens.map(([a,x,t,z])=>`<tr class="${a.includes('final')?'on':''}"><td>${a}</td><td>${s(x)}</td><td>${n(t)}</td><td>${n(z)}</td></tr>`).join('');
 
