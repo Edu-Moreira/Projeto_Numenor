@@ -8,11 +8,14 @@ divergir do histórico travado, o programa para com erro e não grava nada.
 Uso:
     python ATUALIZAR.py
 """
+import json
 import time
 
+import numpy as np
 import pandas as pd
 
 import PESQUISA as pq
+from config import BENCHMARK_PESOS
 from FUNDO import PASTA, simular_controle, simular_v5
 from TILT import baixar_dados
 
@@ -58,8 +61,30 @@ def juntar(antigo, novo, trava):
     return pd.concat([antigo[:trava], novo[novo.index > trava]])
 
 
+def detalhar_decisao(longos, execucao, pesos):
+    """Contas do último rebalanceamento, passo a passo, para a página mostrar."""
+    p = longos[longos.index < execucao].ffill()
+    ret = p.pct_change(fill_method=None)
+    direcao = pd.Series({"ACWI": 1.0, "AGG": -1.0})
+    r12 = {t: float(pq.ret12(p, t)) for t in ["ACWI", "AGG", "SHY"]}
+    acwi = ret["ACWI"].dropna()
+    s1, s2 = (float(pq.LIVROS[n](p, ret)[1]) for n in ["Momentum cruzado", "Volatilidade administrada"])
+    tau = pq.te_previsto(direcao, ret)
+    teto = pq.DESVIO_ACOES
+    parcelas = [float(np.clip(s * pq.TE_LIVRO / tau, -teto, teto)) for s in (s1, s2)]
+    desvio = sum(parcelas)
+    desvio = float(np.clip(desvio, -pq.TE_FUNDO / tau, pq.TE_FUNDO / tau).clip(-teto, teto))
+    # A conta mostrada na página tem de dar o peso que o motor escolheu
+    if abs(BENCHMARK_PESOS["ACWI"] + desvio - pesos["ACWI"]) > 1e-6:
+        raise ValueError("A conta detalhada não reproduz o peso do fundo.")
+    return {"sinal": f"{p.index[-1]:%Y-%m-%d}", "execucao": f"{execucao:%Y-%m-%d}", "r12": r12,
+            "s1": s1, "s2": s2, "vol_longa": float(acwi.std() * 252 ** 0.5),
+            "vol_curta": float(acwi.tail(21).std() * 252 ** 0.5), "tau": tau,
+            "parcelas": parcelas, "desvio": desvio}
+
+
 def atualizar(precos, cota, carteiras, decisoes):
-    """Devolve as três tabelas atualizadas."""
+    """Devolve as três tabelas atualizadas e as contas da última decisão."""
     if precos.index[-1] < cota.index[-1]:
         raise ValueError("Os preços baixados terminam antes da cota gravada.")
     conferir_precos(precos)
@@ -79,7 +104,8 @@ def atualizar(precos, cota, carteiras, decisoes):
     nova = juntar(cota, diario, trava)
     nova["cota_fundo"] = 100 * (1 + nova["fundo"]).cumprod()
     nova["cota_bench"] = 100 * (1 + nova["bench"]).cumprod()
-    return nova, juntar(carteiras, cart, trava), juntar(decisoes, dec, trava)
+    detalhe = detalhar_decisao(longos, cart.index[-1], cart.iloc[-1])
+    return nova, juntar(carteiras, cart, trava), juntar(decisoes, dec, trava), detalhe
 
 
 def main():
@@ -87,7 +113,9 @@ def main():
     ler = lambda n: pd.read_csv(PASTA / "dados" / n, index_col=0, parse_dates=True,
                                 float_precision="round_trip")
     tabelas = [ler(n) for n in nomes]
-    novas = atualizar(so_pregoes_fechados(baixar()), *tabelas)
+    *novas, detalhe = atualizar(so_pregoes_fechados(baixar()), *tabelas)
+    (PASTA / "dados" / "decisao_atual.json").write_text(
+        json.dumps(detalhe, indent=1), encoding="utf-8", newline="\n")
     for nome, tabela in zip(nomes, novas):
         tabela.to_csv(PASTA / "dados" / nome, lineterminator="\n")
     antes, cota = tabelas[0], novas[0]

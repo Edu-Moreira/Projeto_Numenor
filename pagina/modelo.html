@@ -1,135 +1,226 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fundo-modelo Númenor</title>
-<meta name="claude:search" content="Página de portfólio de um fundo quantitativo simulado, que parte de um benchmark 60/40 e aplica desvios mensais com ETFs. Mostra a cota contra o benchmark, os desvios de cada mês em um seletor, a lógica dos sinais, a prova fora da amostra, a comparação com uma carteira fixa, todas as variantes testadas e as limitações do backtest.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Marcellus&display=swap">
+<meta name="description" content="Lâmina diária de um fundo quantitativo simulado: cota, risco, regras de trading com fórmulas e backtest.">
+<meta property="og:title" content="Fundo-modelo Númenor"><meta property="og:type" content="website">
+<meta property="og:description" content="Lâmina diária de um fundo quantitativo simulado: cota, risco, regras de trading com fórmulas e backtest.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b4650'/%3E%3Cpath d='M16 4l3 9 9 0-7 6 3 9-8-6-8 6 3-9-7-6 9 0z' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Marcellus&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f7f8f6,#0c2b32);--ink:light-dark(#12292e,#edf3f1);--mute:light-dark(#4d6468,#a9c0c1);--line:light-dark(#cfd8d6,#2b4d54);--panel:light-dark(#e6ecea,#123941);--sea:#0b4650;--foam:#b9d3d3;--c1:light-dark(#007fa6,#1fa0c4);--c2:light-dark(#d9532c,#e0633c);--fire:light-dark(#b83f1b,#ff8a63)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}html{scroll-padding-top:60px}
+*{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(36px,5vw,68px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
-h1,h2,h3{font-family:Marcellus,"Palatino Linotype",Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
-h1{font-size:clamp(32px,4.2vw,50px)}h2{font-size:clamp(27px,3.2vw,38px);margin-bottom:14px}h3{font-size:22px;margin-bottom:8px}
-p{margin:0 0 14px;max-width:70ch}.m{color:var(--mute)}code{font-family:"IBM Plex Mono",Consolas,monospace;font-size:.9em}
-.sea{background:var(--sea);color:#f4f8f6}.sea .m{color:var(--foam)}.sea th,.sea td{border-color:#3b7079}a{color:inherit}.pan{background:var(--panel)}
-.brand{display:flex;gap:12px;align-items:center;font:22px Marcellus,Georgia,serif;margin-bottom:24px}.brand svg{width:44px;height:44px}
-.top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;align-items:end;margin-bottom:26px}.top p{font-size:17px}
+.band{padding:clamp(30px,4vw,52px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+h1,h2,h3{font-family:Marcellus,"Palatino Linotype",Georgia,serif;font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4vw,48px)}h2{font-size:clamp(26px,3vw,36px);margin-bottom:14px}h3{font-size:22px;margin-bottom:8px}
+p{margin:0 0 14px;max-width:70ch}.m{color:var(--mute)}a{color:inherit}
+.sea{background:var(--sea);color:#f4f8f6}.sea .m{color:var(--foam)}.pan{background:var(--panel)}
+header{padding-block:18px 0!important}
+.bar{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:12px;align-items:center;font:22px Marcellus,Georgia,serif;text-decoration:none}.brand svg{width:40px;height:40px}
+nav{display:flex;overflow-x:auto}nav a{flex:none;padding:12px 16px;min-height:48px;text-decoration:none;border-bottom:3px solid transparent;color:var(--foam)}nav a:hover{color:#fff}nav a[aria-current]{color:#fff;font-weight:600;border-color:#ff8a63}
+[hidden]{display:none!important}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);gap:44px;align-items:center}
+.nav b{display:block;font:400 clamp(54px,7vw,84px)/1 Marcellus,Georgia,serif;margin:6px 0 4px}.nav dl{display:grid;grid-template-columns:auto auto;justify-content:start;gap:4px 24px;margin:20px 0 0;font-variant-numeric:tabular-nums}.nav dt{color:var(--foam)}.nav dd{margin:0;text-align:right;font-weight:600}
 .ch{width:100%;display:block;touch-action:pan-y}.ch text{font:14px "IBM Plex Sans",sans-serif;fill:var(--mute)}.sea .ch text{fill:#d5e6e4}
 .tip{min-height:26px;font-size:15px;font-variant-numeric:tabular-nums}
-.leg{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px}.leg i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:7px;vertical-align:4px}
-.k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 32px}.k b{display:block;font:400 34px/1.1 Marcellus,Georgia,serif}.k span{color:var(--mute);font-size:15px}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px}.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:22px}.steps div{border-top:3px solid var(--c1);padding-top:12px}.steps p{font-size:15.5px}
-.row{display:grid;grid-template-columns:62px minmax(0,1fr) 62px;gap:10px;align-items:center;padding:4px 0;font-variant-numeric:tabular-nums}.row b{font-weight:600}.row span:last-child{text-align:right}
+.leg{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;font-size:15px;margin-bottom:8px}.leg i{display:inline-block;width:18px;height:4px;border-radius:2px;margin:0 7px 0 0;vertical-align:4px}.leg span+span{margin-left:20px}
+button{font:600 16px "IBM Plex Sans",sans-serif;min-width:44px;min-height:44px;border:1.5px solid currentColor;background:none;color:inherit;border-radius:4px;cursor:pointer}
+.per{display:flex;gap:6px}.per button{border-color:transparent}.per button[aria-pressed=true]{border-color:#ff8a63}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px}.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}.steps div{border-top:3px solid var(--c1);padding-top:12px}.steps p{font-size:15.5px}
+.row{display:grid;grid-template-columns:62px minmax(0,1fr) 62px;gap:10px;align-items:center;padding:4px 0;font-variant-numeric:tabular-nums}.row span:last-child{text-align:right}
 .ax{position:relative;height:14px;background:linear-gradient(var(--line),var(--line)) 50% 0/1px 100% no-repeat}.ax i{position:absolute;top:0;height:14px}
-.pick{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0}
-button{font:600 18px "IBM Plex Sans",sans-serif;min-width:44px;min-height:44px;border:1.5px solid var(--ink);background:none;color:var(--ink);border-radius:4px;cursor:pointer}button:hover{background:var(--bg)}
+.pick{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0}.pick button:hover{background:var(--bg)}
 input[type=range]{flex:1 1 200px;height:44px;accent-color:var(--c1)}output{font:24px Marcellus,Georgia,serif;min-width:172px}
 :focus-visible{outline:3px solid var(--c2);outline-offset:2px}
-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:9px 0 9px 12px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left;padding-left:0}tr.on td{font-weight:700}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:8px 0 8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}th{font-weight:600}th:first-child,td:first-child{text-align:left;padding-left:0;white-space:normal}tr.on td{font-weight:700}.neg{color:var(--fire)}.sea th,.sea td{border-color:#3b7079}
+#men{font-size:15px}#men td:first-child,#men th:first-child{position:sticky;left:0;background:var(--bg);font-weight:600;padding-right:8px}#men .tot{font-weight:600}
+.f{background:var(--panel);padding:18px 20px;margin:0 0 14px;overflow-x:auto;font-size:19px}.pan .f{background:var(--bg)}math{font-size:1.08em}.f math+math{margin-left:0}.ex{border-top:1px solid var(--line);padding-top:10px;font-size:15.5px}
+.sinal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 44px;margin-bottom:44px}.sinal>h3{grid-column:1/-1;font-size:26px;margin:0}
 li{margin-bottom:9px;max-width:70ch}ul{padding-left:20px;margin:0}
-@media(max-width:860px){.top,.two{grid-template-columns:minmax(0,1fr);gap:22px}.k,.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}.k b{font-size:31px}th,td{font-size:14px;padding-left:8px}}
+@media(max-width:860px){.hero,.two,.sinal{grid-template-columns:minmax(0,1fr);gap:24px}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}th,td{font-size:14px;padding-left:8px}nav a{padding-inline:11px}.f{font-size:16px;padding:14px}}
 </style></head><body>
-<header class="band sea"><div class="in">
-<div class="brand"><svg id="logo" aria-hidden="true"></svg>Númenor</div>
-<div class="top"><h1 id="titulo"></h1>
-<div><p id="resumo"></p><p class="m" style="margin:0"><b>Simulação.</b> Não é um fundo registrado, uma oferta nem recomendação de investimento.</p><p style="margin:12px 0 0">Criado por <b>Eduardo Moreira</b></p></div></div>
-<div class="leg"><span><i style="background:#ff8a63"></i>Fundo, com custos</span><span><i style="background:#8fd0e6"></i>Benchmark 60/40, sem custos</span></div>
-<svg class="ch" id="cota" role="img" aria-label="Cota do fundo e do benchmark, base 100"></svg>
-<div class="tip" id="tc" aria-live="off"></div>
+<header class="band sea"><div class="in bar">
+<a class="brand" href="#lamina" style="color:#fff"><svg id="logo" aria-hidden="true"></svg>Númenor</a>
+<nav aria-label="Seções"><a href="#lamina">Lâmina</a><a href="#carteira">Carteira</a><a href="#estrategia">Estratégia</a><a href="#backtest">Backtest</a></nav>
 </div></header>
 <main>
-<section class="band"><div class="in">
-<h2>Depois que as regras foram fixadas</h2><p id="vivo" style="font-size:19px"></p><p class="m" style="margin-bottom:40px">As regras não mudam desde 26 de dezembro de 2026. Este é o único trecho que não podia ser conhecido quando elas foram escritas. A cota é atualizada nos dias de pregão em Nova York.</p>
-<h2>O resultado em números</h2><div class="k" id="kpi"></div>
-<h3 style="margin-top:40px">Fundo dividido pelo benchmark</h3>
-<p class="m">Quando a linha sobe, o fundo ganha do benchmark. Começa em 100.</p>
-<svg class="ch" id="rel" role="img" aria-label="Razão entre a cota do fundo e a do benchmark"></svg><div class="tip" id="tr"></div>
-</div></section>
 
-<section class="band pan"><div class="in">
-<h2>Os desvios em cada momento</h2>
-<p>O fundo começa no benchmark: 60% em ações globais (ACWI) e 40% em títulos dos EUA (AGG). Todo mês dois sinais decidem quanto passar de um para o outro. Escolha um mês:</p>
-<div class="pick"><button id="ant" aria-label="Mês anterior">‹</button><input type="range" id="mes" min="0" aria-label="Mês do rebalanceamento"><button id="prox" aria-label="Próximo mês">›</button><output id="qual" for="mes"></output></div>
-<div class="two"><div><h3>Desvio sobre o benchmark, em pontos</h3><div id="tilt"></div></div>
-<div><h3>Nota de cada sinal</h3><p class="m">De −1 a +1, só com o que se sabia na data. Positiva pede mais ações; negativa, mais títulos.</p><div id="ic"></div><p id="te"></p></div></div>
+<div class="aba" id="p-lamina">
+<section class="band sea"><div class="in hero">
+<div class="nav"><h1 style="font-size:26px">Fundo-modelo Númenor</h1><span class="m" id="cd"></span><b id="cota"></b><span id="dia"></span><dl id="mini"></dl></div>
+<div><div class="leg"><div><span><i style="background:#ff8a63"></i>Fundo</span><span><i style="background:#8fd0e6"></i>Benchmark 60/40</span></div><div class="per" id="per" role="group" aria-label="Período do gráfico"></div></div>
+<svg class="ch" id="gc" role="img" aria-label="Cota do fundo e do benchmark"></svg><div class="tip" id="tc"></div></div>
 </div></section>
-
 <section class="band"><div class="in">
-<h2>Como o fundo decide</h2>
-<div class="steps">
-<div><h3>Momentum cruzado</h3><p>Compra ações quando ações e títulos renderam mais que o Tesouro curto em 12 meses. Reduz quando os dois renderam menos. Com sinais opostos, fica neutro.</p></div>
-<div><h3>Volatilidade</h3><p>Compra ações quando a volatilidade do último mês está abaixo da média histórica. Reduz quando está acima.</p></div>
-<div><h3>Risco</h3><p>Cada sinal mira 1,0% de tracking error, com covariância de Ledoit-Wolf de dois anos. A soma não passa de 1,25%.</p></div>
-<div><h3>Carteira</h3><p>Só ACWI e AGG, sem venda a descoberto. A fatia de ações fica entre 50% e 70%.</p></div>
+<p style="max-width:none"><b>Desempenho simulado.</b> A cota até 24 de dezembro de 2026 vem de um backtest. <span id="vivo"></span> Não é um fundo registrado, uma oferta nem recomendação de investimento.</p>
+<div class="two" style="margin-top:30px"><div><h2>Rentabilidade</h2><table><thead><tr><th>Período</th><th>Fundo</th><th>Bench.</th><th>Diferença</th></tr></thead><tbody id="ren"></tbody></table><p class="m" style="margin-top:10px">Em %. Entre parênteses, retorno ao ano. Nas métricas mensais, o mês atual conta até a data da cota.</p></div>
+<div><h2>Risco</h2><table><thead><tr><th></th><th colspan="2">12 meses</th><th colspan="2">Desde o início</th></tr><tr><th></th><th>Fundo</th><th>Bench.</th><th>Fundo</th><th>Bench.</th></tr></thead><tbody id="ris"></tbody></table></div></div>
+</div></section>
+<section class="band pan"><div class="in two">
+<div><h2>Fundo contra o benchmark</h2><table><thead><tr><th></th><th>12 meses</th><th>Desde o início</th></tr></thead><tbody id="rel"></tbody></table></div>
+<div><h2>Queda desde o pico</h2><svg class="ch" id="gq" role="img" aria-label="Queda do fundo e do benchmark desde o maior valor"></svg><div class="tip" id="tq"></div><p class="m" style="margin:0 0 6px;font-size:15px">Pior fechamento de cada semana.</p><div class="leg" style="justify-content:start"><span><i style="background:var(--c2)"></i>Fundo</span><span><i style="background:var(--c1)"></i>Benchmark</span></div></div>
+</div></section>
+<section class="band"><div class="in"><h2>Retorno mês a mês</h2><div class="scroll" tabindex="0" role="region" aria-label="Retorno mensal"><table id="men"></table></div><p class="m" style="margin-top:10px">Retorno do fundo em %, já com custos de negociação.</p></div></section>
+<section class="band pan"><div class="in two">
+<div><h2>Características</h2><table><tbody>
+<tr><td>Classe</td><td>Multiativos global</td></tr><tr><td>Benchmark</td><td>60% ACWI, 40% AGG</td></tr><tr><td>Moeda</td><td>Dólar</td></tr><tr><td>Início da simulação</td><td>31/12/2009, cota 100</td></tr><tr><td>Rebalanceamento</td><td>Mensal</td></tr><tr><td>Tracking error previsto</td><td>Até 1,25% ao ano</td></tr><tr><td>Fatia de ações</td><td>De 50% a 70%</td></tr><tr><td>Custo por negociação</td><td>0,10%</td></tr><tr><td>Taxa de administração</td><td>Não incluída</td></tr><tr><td>Atualização</td><td>Diária, após Nova York</td></tr></tbody></table></div>
+<div><h2>Carteira atual</h2><p class="m" id="cartd"></p><div id="cart"></div><p style="margin-top:16px"><a href="#carteira">Ver os desvios de cada mês</a></p>
+<h3 style="margin-top:30px">Vale o risco?</h3><p id="fixa"></p><p><a href="#backtest">Ver o backtest completo</a></p></div>
+</div></section>
 </div>
-<p style="margin-top:22px">O sinal usa o fechamento do último pregão do mês, e a ordem é executada no fechamento seguinte. Cada negociação paga 0,10%. Os sinais vêm de estudos publicados: <a href="https://research.vu.nl/en/publications/cross-asset-signals-and-time-series-momentum/">momentum cruzado</a>, de Pitkäjärvi, Suominen e Vaittinen (2020), e <a href="https://www.nber.org/papers/w22208">carteiras administradas por volatilidade</a>, de Moreira e Muir (2017).</p>
-</div></section>
 
-<section class="band sea"><div class="in"><div class="two">
-<div><h2>A prova que o fundo passou, e a que não passou</h2>
-<p>Cinco hipóteses, os limites e a regra de aprovação foram escritos antes do teste. Só dados de 2005 a 2018 escolheram os sinais: dois passaram, três não. Depois, 2019 em diante foi aberto uma única vez.</p>
-<p>O fundo passou na regra: excesso positivo e tracking error abaixo de 2%. Mas ele fica, em média, <span id="dv"></span> pontos acima do benchmark em ações. Uma carteira fixa em 64,5% de ações, sem sinal algum, rendeu mais até dezembro de 2026.</p>
+<div class="aba" id="p-carteira" hidden>
+<section class="band"><div class="in"><h1>A carteira em cada mês</h1>
+<p style="margin-top:14px">O fundo começa no benchmark: 60% em ações globais (ACWI) e 40% em títulos dos EUA (AGG). Todo mês dois sinais decidem quanto passar de um para o outro. Escolha um mês:</p>
+<div class="pick"><button id="ant" aria-label="Mês anterior">‹</button><input type="range" id="mes" min="0" aria-label="Mês do rebalanceamento"><button id="prox" aria-label="Próximo mês">›</button><output id="qual" for="mes"></output></div>
+<div class="two"><div><h3>Desvio sobre o benchmark, em pontos</h3><div id="tilt"></div><p id="te" style="margin-top:12px"></p></div>
+<div><h3>Nota de cada sinal</h3><p class="m">De −1 a +1, só com o que se sabia na data. Positiva pede mais ações; negativa, mais títulos.</p><div id="ic"></div></div></div>
+</div></section>
+<section class="band pan"><div class="in"><h2>Fatia de ações ao longo do tempo</h2><p class="m">Em % do fundo, na data de cada rebalanceamento. O benchmark fica em 60%.</p><svg class="ch" id="ga" role="img" aria-label="Fatia de ações do fundo em cada mês"></svg><div class="tip" id="ta"></div></div></section>
+</div>
+
+<div class="aba" id="p-estrategia" hidden>
+<section class="band"><div class="in"><h1>Como o fundo decide</h1>
+<p style="margin-top:14px">O fundo faz uma única pergunta por mês: vale ter mais ou menos ações que o benchmark? Dois sinais respondem, o risco define o tamanho e os limites seguram o exagero.</p>
+<div class="steps" style="margin-top:26px"><div><h3>Último pregão do mês</h3><p>Os sinais são calculados com os preços de fechamento.</p></div><div><h3>Tamanho</h3><p>Cada sinal vira um desvio em pontos, conforme o risco do momento.</p></div><div><h3>Limites</h3><p>O desvio total é cortado se passar do risco ou da faixa de ações.</p></div><div><h3>Pregão seguinte</h3><p>A ordem é executada no fechamento, com custo de 0,10%.</p></div></div>
+</div></section>
+<section class="band pan"><div class="in"><h2>Os sinais</h2>
+<div class="sinal"><h3>1. Momentum cruzado</h3>
+<div><p>Compara ações e títulos com o Tesouro curto (SHY) em 12 meses. Se os dois ganham do Tesouro curto, a nota é +1. Se os dois perdem, −1. Se discordam, 0.</p>
+<p>A ideia vem de um estudo com 20 países: retornos passados dos títulos ajudam a prever as ações. <a href="https://research.vu.nl/en/publications/cross-asset-signals-and-time-series-momentum/">Pitkäjärvi, Suominen e Vaittinen (2020)</a>. A regra aqui é uma versão simplificada.</p></div>
+<div><div class="f"><math display="block"><msub><mi>R</mi><mi>i</mi></msub><mo>=</mo><mfrac><msub><mi>P</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><msub><mi>P</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi><mo>−</mo><mn>252</mn></mrow></msub></mfrac><mo>−</mo><mn>1</mn></math><br>
+<math display="block"><msub><mi>s</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mi>sgn</mi><mo>(</mo><msub><mi>R</mi><mtext>ACWI</mtext></msub><mo>−</mo><msub><mi>R</mi><mtext>SHY</mtext></msub><mo>)</mo><mo>+</mo><mi>sgn</mi><mo>(</mo><msub><mi>R</mi><mtext>AGG</mtext></msub><mo>−</mo><msub><mi>R</mi><mtext>SHY</mtext></msub><mo>)</mo></mrow><mn>2</mn></mfrac></math></div>
+<p class="m">P é o preço ajustado por dividendos e 252 pregões equivalem a um ano. A função sgn vale +1, 0 ou −1.</p><p class="ex" id="e1"></p></div></div>
+<div class="sinal" style="margin-bottom:0"><h3>2. Volatilidade administrada</h3>
+<div><p>Compara a volatilidade das ações no último mês com a média de todo o histórico. Mercado calmo pede mais ações; mercado agitado pede menos.</p>
+<p>A volatilidade costuma persistir de um mês para o outro, mas o retorno esperado não sobe na mesma proporção. <a href="https://www.nber.org/papers/w22208">Moreira e Muir (2017)</a>.</p></div>
+<div><div class="f"><math display="block"><msub><mi>s</mi><mn>2</mn></msub><mo>=</mo><mi>min</mi><mrow><mo>[</mo><mn>1</mn><mo>,</mo><mi>max</mi><mrow><mo>(</mo><mo>−</mo><mn>1</mn><mo>,</mo><mfrac><msub><mi>σ</mi><mtext>hist</mtext></msub><msub><mi>σ</mi><mn>21</mn></msub></mfrac><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mo>]</mo></mrow></math></div>
+<p class="m">σ₂₁ é o desvio-padrão dos retornos diários do ACWI em 21 pregões. σ de histórico usa todos os pregões até a data, sem olhar o futuro.</p><p class="ex" id="e2"></p></div></div>
+</div></section>
+<section class="band"><div class="in"><h2>Do sinal ao tamanho da posição</h2>
+<div class="sinal"><h3>Risco de trocar títulos por ações</h3><div><p>A unidade de risco é o tracking error de comprar 1 de ACWI e vender 1 de AGG. Quando esse risco sobe, o mesmo sinal gera um desvio menor.</p><p>A covariância usa 504 pregões e o encolhimento de Ledoit-Wolf, que mistura a estimativa com uma matriz mais simples para reduzir o ruído.</p></div>
+<div><div class="f"><math display="block"><mi>τ</mi><mo>=</mo><msqrt><mrow><msup><mi>d</mi><mo>⊤</mo></msup><mi>Σ</mi><mi>d</mi></mrow></msqrt><mo>,</mo><mspace width=".6em"/><mi>d</mi><mo>=</mo><mo>(</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo>)</mo></math><br>
+<math display="block"><mi>Σ</mi><mo>=</mo><mn>252</mn><mrow><mo>[</mo><mo>(</mo><mn>1</mn><mo>−</mo><mi>δ</mi><mo>)</mo><mi>S</mi><mo>+</mo><mi>δ</mi><mi>μ</mi><mi>I</mi><mo>]</mo></mrow></math></div><p class="m">S é a covariância amostral diária, μ a variância média e δ a intensidade do encolhimento, calculada pelo próprio método.</p></div></div>
+<div class="sinal"><h3>Desvio e limites</h3><div><p>Cada sinal, com nota cheia, mira 1,0% de tracking error. A soma dos dois não passa de 1,25%, e o desvio nunca passa de 10 pontos.</p><p>O que entra em ações sai de títulos, e vice-versa. Não há alavancagem nem venda a descoberto.</p></div>
+<div><div class="f"><math display="block"><msub><mi>a</mi><mi>k</mi></msub><mo>=</mo><msub><mi>s</mi><mi>k</mi></msub><mfrac><mrow><mn>1,0</mn><mi>%</mi></mrow><mi>τ</mi></mfrac><mo>,</mo><mspace width=".6em"/><mo>|</mo><msub><mi>a</mi><mi>k</mi></msub><mo>|</mo><mo>≤</mo><mn>10</mn><mi>%</mi></math><br>
+<math display="block"><mo>|</mo><mi>a</mi><mo>|</mo><mo>=</mo><mi>min</mi><mrow><mo>(</mo><mo>|</mo><msub><mi>a</mi><mn>1</mn></msub><mo>+</mo><msub><mi>a</mi><mn>2</mn></msub><mo>|</mo><mo>,</mo><mfrac><mrow><mn>1,25</mn><mi>%</mi></mrow><mi>τ</mi></mfrac><mo>,</mo><mn>10</mn><mi>%</mi><mo>)</mo></mrow></math><br>
+<math display="block"><msub><mi>w</mi><mtext>ACWI</mtext></msub><mo>=</mo><mn>60</mn><mi>%</mi><mo>+</mo><mi>a</mi><mo>,</mo><mspace width=".6em"/><msub><mi>w</mi><mtext>AGG</mtext></msub><mo>=</mo><mn>40</mn><mi>%</mi><mo>−</mo><mi>a</mi></math></div><p class="m">O sinal de a é o mesmo de a₁ + a₂.</p><p class="ex" id="e3"></p></div></div>
+<div class="sinal" style="margin-bottom:0"><h3>Cota</h3><div><p>A cota rende a média ponderada dos ETFs. Entre dois rebalanceamentos os pesos variam com o mercado. No dia da troca, o custo é descontado sobre tudo o que foi comprado e vendido.</p></div>
+<div><div class="f"><math display="block"><msub><mi>C</mi><mi>t</mi></msub><mo>=</mo><msub><mi>C</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mrow><mo>(</mo><mn>1</mn><mo>+</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub><msub><mi>r</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo></mrow><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mn>0,001</mn><munder><mo>∑</mo><mi>i</mi></munder><mo>|</mo><mi>Δ</mi><msub><mi>w</mi><mi>i</mi></msub><mo>|</mo><mo>)</mo></mrow></math></div></div></div>
+</div></section>
+</div>
+
+<div class="aba" id="p-backtest" hidden>
+<section class="band"><div class="in"><h1>O fundo superou o benchmark, mas não provou habilidade</h1>
+<p style="margin-top:14px;font-size:18px" id="bres"></p>
+<h3 style="margin-top:34px">Fundo dividido pelo benchmark</h3><p class="m">Quando a linha sobe, o fundo ganha do benchmark. Começa em 100 e segue até hoje.</p>
+<svg class="ch" id="gr" role="img" aria-label="Razão entre a cota do fundo e a do benchmark"></svg><div class="tip" id="tr"></div></div></section>
+<section class="band pan"><div class="in"><h2>Como o teste foi feito</h2>
+<div class="steps"><div><h3>1. Registro</h3><p>Cinco hipóteses, limites, custos e regra de aprovação foram escritos antes do teste.</p></div><div><h3>2. Escolha</h3><p>Só dados de 2005 a 2018. Para passar, o sinal precisava de information ratio acima de 0,20 e ganho nas duas metades.</p></div><div><h3>3. Conferência</h3><p>De 2019 em diante, aberto uma única vez. Exigia excesso positivo e tracking error de até 2%.</p></div><div><h3>4. Tempo real</h3><p>Regras fixas desde 26 de dezembro de 2026. A cota diária é o teste que falta.</p></div></div>
+<h3 style="margin-top:36px">Os cinco sinais na fase de escolha</h3><div class="scroll"><table><thead><tr><th>Sinal</th><th>Excesso, % a.a.</th><th>IR</th><th>2005–11</th><th>2012–18</th><th>Resultado</th></tr></thead><tbody id="dev"></tbody></table></div></div></section>
+<section class="band sea"><div class="in two">
+<div><h2>A prova que passou, e a que não passou</h2>
+<p>O fundo cumpriu a regra da conferência. Mas ele fica, em média, <span id="dv"></span> pontos acima do benchmark em ações. Uma carteira fixa em 64,5% de ações, sem sinal algum, rendeu mais até dezembro de 2026.</p>
 <p><b>Conclusão: os dados não mostram habilidade de acertar a hora.</b> O ganho sobre o benchmark pode ser só o prêmio de carregar mais ações.</p></div>
 <div><h3>Excesso sobre o benchmark, em pontos por ano</h3><table><thead><tr><th>Período</th><th>Fundo</th><th>t</th><th>64,5% fixo</th></tr></thead><tbody id="fat"></tbody></table><p class="m" style="margin-top:14px" id="fatn"></p></div>
-</div></div></section>
-
-<section class="band pan"><div class="in"><div class="two">
-<div><h2>Retorno por ano</h2><div style="overflow-x:auto"><table><thead><tr><th>Ano</th><th>Fundo</th><th>Bench.</th><th>Diferença</th></tr></thead><tbody id="ano"></tbody></table></div></div>
-<div><h2>Carteira mais recente</h2><p class="m" id="cd"></p><div id="cart"></div>
-</div>
-</div></div></section>
-
-<section class="band"><div class="in">
-<h2>Tudo o que foi testado</h2>
-<p>Mostrar só a melhor variante é a forma mais comum de um backtest enganar. Aqui estão as cinco versões do projeto, os sinais avaliados um a um e as variantes da versão 4 (v4). Estatística t acima de 2 é a referência usual de evidência. O único excesso positivo que passa dela é o da carteira fixa com mais ações, que não usa sinal. <span id="sf"></span></p>
-<div style="overflow-x:auto"><table><thead><tr><th>Variante</th><th>Excesso, % a.a.</th><th>Tracking error, %</th><th>t</th></tr></thead><tbody id="sen"></tbody></table></div>
-<div class="two" style="margin-top:40px"><div><h3>O que o processo ensinou</h3><ul>
-<li>Escolher países não funcionou: momentum, reversão de longo prazo e beta baixo perderam do benchmark.</li>
-<li>Nas versões 1 a 4, o sinal de renda fixa concentrou a carteira em crédito, que cai junto com as ações. A versão 5 usa menos apostas e tem tracking error menor.</li>
-<li>Superar o benchmark não basta. A comparação com uma carteira fixa separa acerto de risco extra.</li></ul></div>
-<div><h3>Limitações</h3><ul>
-<li>Os ETFs foram escolhidos hoje, o que favorece fundos que sobreviveram.</li>
-<li>As versões 1 a 4 já tinham sido vistas até 2026 quando a versão 5 foi escrita. A conferência, por isso, não é totalmente limpa. Só o período após 26/12/2026 será teste de verdade.</li>
-<li>Antes de março de 2008, quando o ACWI não existia, os sinais usam uma média de ETFs dos EUA e de países desenvolvidos.</li>
-<li>Impostos, câmbio e taxa de administração não entram. Valores em dólar.</li>
-<li>Preços ajustados do Yahoo Finance, sem auditoria.</li></ul></div></div>
 </div></section>
+<section class="band"><div class="in"><div class="two"><div><h2>Premissas</h2><ul>
+<li>Preços de fechamento ajustados por dividendos, do Yahoo Finance, sem auditoria.</li>
+<li>Sinal no último pregão do mês e execução no fechamento seguinte.</li>
+<li>Custo de 0,10% sobre cada compra e cada venda. O benchmark não paga custo.</li>
+<li>Impostos, câmbio e taxa de administração ficam de fora. Valores em dólar.</li>
+<li>Antes de março de 2008, quando o ACWI não existia, os sinais usam uma média de ETFs dos EUA e de países desenvolvidos.</li></ul></div>
+<div><h2>Verificações</h2><ul>
+<li>Trocar todos os preços futuros por ruído não muda a cota passada.</li>
+<li>Um cálculo independente, fora do motor, confirma o excesso.</li>
+<li>Pesos, limites e tracking error previsto são conferidos em cada mês.</li>
+<li>Na atualização diária, o histórico é travado. Se o recálculo divergir, nada é gravado.</li></ul>
+<h3 style="margin-top:26px">Limitações</h3><ul>
+<li>As versões 1 a 4 já tinham sido vistas até 2026 quando a versão 5 foi escrita. A conferência, por isso, não é totalmente limpa.</li>
+<li>Os ETFs foram escolhidos hoje, o que favorece fundos que sobreviveram.</li></ul></div></div></div></section>
+<section class="band pan"><div class="in"><h2>Tudo o que foi testado</h2>
+<p>Mostrar só a melhor variante é a forma mais comum de um backtest enganar. Aqui estão as cinco versões, os sinais avaliados um a um e as variantes da versão 4 (v4). Estatística t acima de 2 é a referência usual de evidência. O único excesso positivo que passa dela é o da carteira fixa com mais ações, que não usa sinal. <span id="sf"></span></p>
+<div class="scroll"><table><thead><tr><th>Variante</th><th>Excesso, % a.a.</th><th>Tracking error, %</th><th>t</th></tr></thead><tbody id="sen"></tbody></table></div></div></section>
+</div>
 </main>
-<footer class="band sea" style="padding-block:28px"><div class="in m"><p style="max-width:none;margin:0">Eduardo Moreira, 2026. Estudo com fins educacionais e de demonstração técnica. Rentabilidade simulada não garante resultado futuro. Feito em Python com pandas e scikit-learn, com cvxpy nas versões 1 a 4. Númenor é criação de J.R.R. Tolkien; este projeto não tem ligação com os detentores dos direitos.</p></div></footer>
+<footer class="band sea" style="padding-block:28px"><div class="in m"><p style="max-width:none;margin:0">Criado por <b>Eduardo Moreira</b>, 2026. <a href="https://github.com/Edu-Moreira/Projeto_Numenor">Código no GitHub</a>. Estudo com fins educacionais e de demonstração técnica. Rentabilidade simulada não garante resultado futuro. Númenor é criação de J.R.R. Tolkien; este projeto não tem ligação com os detentores dos direitos.</p></div></footer>
 <script>{
-const D=/*DADOS*/null,$=i=>document.getElementById(i),n=(v,c=2)=>(Math.abs(v)<.5*10**-c?0:v).toLocaleString('pt-BR',{minimumFractionDigits:c,maximumFractionDigits:c}).replace('-','−'),s=(v,c=2)=>(v>=.5*10**-c?'+':'')+n(v,c),p=(v,c=2)=>n(100*v,c)+'%';
-const M=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],dt=x=>{const[a,b,c]=x.split('-');return`${+c} ${M[b-1]} ${a}`},mm=D.m;
-const anos=Math.round((new Date(D.fim)-new Date(D.inicio))/31557600000),win=mm.excesso>0;
-$('titulo').textContent=`Em ${anos} anos, o fundo seguiu o benchmark de perto, ${win?'e rendeu um pouco mais':'mas não o superou'}`;
-$('resumo').textContent=`Um fundo quant sistemático que parte de um 60/40 global e aplica desvios todo mês, com risco limitado. Rendeu ${p(mm.retorno_fundo)} ao ano, contra ${p(mm.retorno_bench)} do benchmark. A diferença, com t de ${n(mm.t_stat)}, ${Math.abs(mm.t_stat)<2?'não se distingue do acaso':'é estatisticamente relevante'}. Uma carteira fixa com mais ações ${D.ctl.contra<0?'rendeu ainda mais':'rendeu menos'}.`;
-const V=D.vivo;$('vivo').textContent=V.n?`Em ${V.n} ${V.n>1?'pregões':'pregão'}, o fundo rendeu ${s(V.fundo)}%, o benchmark ${s(V.bench)}% e a carteira fixa ${s(V.controle)}%.`+(V.n<252?' Ainda é cedo para concluir qualquer coisa.':''):'A contagem começa no próximo pregão.';$('sf').textContent=`Dados até ${dt(D.sens_fim)}.`;
-$('dv').textContent=n(D.desvio,1);$('fat').innerHTML=D.fatias.map(([a,x,t,c])=>`<tr><td>${a}</td><td>${s(x)}</td><td>${n(t)}</td><td>${s(c)}</td></tr>`).join('');
-$('fatn').textContent=`A maior queda foi de ${n(100*mm.queda_fundo,1)}% no fundo e de ${n(100*D.ctl.queda,1)}% na carteira fixa. Contra ela, o fundo ficou ${s(100*D.ctl.contra)} ponto por ano, com t de ${n(D.ctl.t)}.`;
-$('kpi').innerHTML=[[s(100*mm.excesso)+' p.p.','excesso de retorno ao ano'],[p(mm.te),'tracking error realizado'],[n(mm.ir),'information ratio'],[n(mm.beta),'beta contra o benchmark'],[`${n(mm.sharpe_fundo)} / ${n(mm.sharpe_bench)}`,'Sharpe, fundo / benchmark'],[`${n(100*mm.queda_fundo,0)} / ${n(100*mm.queda_bench,0)}%`,'maior queda, fundo / benchmark'],[p(mm.meses_acima,0),'dos meses acima do benchmark'],[p(mm.giro_anual,0),'de giro por ano (compras mais vendas)']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
-// Estrela da identidade
-$('logo').setAttribute('viewBox','0 0 100 100');const star=(R,k)=>{let d='';for(let i=0;i<180;i++){const a=i*Math.PI/90,t=Math.abs(((a*2.5/Math.PI+.5)%1)-.5)*2,r=R*((1-k)+k*Math.pow(1-t,1.35))*(1+.035*Math.sin(7*a+1));d+=(i?'L':'M')+(50+r*Math.sin(a)).toFixed(1)+' '+(52-r*Math.cos(a)).toFixed(1)}return d+'Z'};
-$('logo').innerHTML=[[48,.6,3],[34,.5,2.4],[21,.34,2]].map(([r,k,w])=>`<path d="${star(r,k)}" fill="none" stroke="#f4f8f6" stroke-width="${w}"/>`).join('')+'<circle cx="50" cy="52" r="5" fill="#ff8a63"/>';
-const S=D.serie,rel=S.map(r=>100*r[1]/r[2]);
-const chart=(id,tip,H,series,cols,fmt,grid)=>{const e=$(id);let W=0;const draw=()=>{W=e.clientWidth;if(!W)return;const all=series.flat(),lo=Math.min(...all),hi=Math.max(...all),pd=(hi-lo)*.06,L=44,R=6,B=24,x=i=>L+i/(S.length-1)*(W-L-R),y=v=>8+(hi+pd-v)/(hi-lo+2*pd)*(H-B-8);
-e.setAttribute('viewBox',`0 0 ${W} ${H}`);e.style.height=H+'px';let h='';const q=(hi-lo)/4,b=10**Math.floor(Math.log10(q)),st=[1,2,5,10].map(k=>k*b).find(k=>k>=q);
-for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st)h+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${grid}" stroke-opacity="${v===100?1:.45}"/><text x="${L-8}" y="${y(v)+5}" text-anchor="end">${Math.round(v)}</text>`;
-let u=-99;S.forEach((r,i)=>{const a=r[0].slice(0,4);if(i&&a!==S[i-1][0].slice(0,4)&&x(i)-u>(W<600?70:62)&&x(i)<W-24){u=x(i);h+=`<text x="${u}" y="${H-5}" text-anchor="middle">${a}</text>`}});
-series.forEach((z,k)=>h+=`<path d="${z.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join('')}" fill="none" stroke="${cols[k]}" stroke-width="2" stroke-linejoin="round"/>`);
-h+=`<line class="cur" y1="8" y2="${H-B}" stroke="${grid}" visibility="hidden"/>`;e.innerHTML=h;
-const show=i=>{$(tip).textContent=fmt(i)};show(S.length-1);
-e.onpointermove=ev=>{const i=Math.max(0,Math.min(S.length-1,Math.round((ev.clientX-e.getBoundingClientRect().left-L)/(W-L-R)*(S.length-1)))),c=e.querySelector('.cur');c.setAttribute('x1',x(i));c.setAttribute('x2',x(i));c.setAttribute('visibility','visible');show(i)};
-e.onpointerleave=()=>{e.querySelector('.cur').setAttribute('visibility','hidden');show(S.length-1)}};const ro=new ResizeObserver(()=>{if(e.clientWidth!==W)draw()});ro.observe(e);draw()};
-chart('cota','tc',300,[S.map(r=>r[2]),S.map(r=>r[1])],['#8fd0e6','#ff8a63'],i=>`${dt(S[i][0])}: fundo ${n(S[i][1],1)}, benchmark ${n(S[i][2],1)}`,'#6f9ba0');
-chart('rel','tr',220,[rel],['var(--c2)'],i=>`${dt(S[i][0])}: ${n(rel[i],1)}`,'var(--mute)');
-const div=(k,v,mx,t,c=1)=>`<div class="row" title="${t||k}"><b>${k}</b><div class="ax"><i style="${v>=0?`left:50%;border-radius:0 4px 4px 0`:`right:50%;border-radius:4px 0 0 4px`};width:${Math.abs(v)/mx*50}%;background:var(--c${v>=0?1:2})"></i></div><span>${s(v,c)}</span></div>`;
-const T=$('mes');T.max=D.meses.length-1;T.value=T.max;
-const mes=()=>{const o=D.meses[+T.value];$('qual').textContent=dt(o.d);const e=Object.entries(o.t).sort((a,b)=>b[1]-a[1]);$('tilt').innerHTML=e.length?e.map(([k,v])=>div(k,v,10,D.nomes[k]||(k==='ACWI'?'Núcleo de ações':'Núcleo de renda fixa'))).join(''):'<p>Sem desvios: carteira igual ao benchmark.</p>';
-$('ic').innerHTML=['Momentum cruzado','Volatilidade'].map((k,i)=>`<div>${k}</div>`+div('',o.ic[i],1,k,2)).join('');$('te').innerHTML=`Tracking error previsto: <b>${n(o.te)}%</b> ao ano`;T.setAttribute('aria-valuetext',dt(o.d))};
+const D=/*DADOS*/null,$=i=>document.getElementById(i);
+const n=(v,c=2)=>(Math.abs(v)<.5*10**-c?0:v).toLocaleString('pt-BR',{minimumFractionDigits:c,maximumFractionDigits:c}).replace('-','−');
+const s=(v,c=2)=>(v>=.5*10**-c?'+':'')+n(v,c),cor=v=>v<=-.005?' class="neg"':'';
+const M=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const dt=x=>{const[a,b,c]=x.split('-');return`${+c} ${M[b-1]} ${a}`},S=D.serie,U=S.at(-1);
+
+// Gráfico de linhas: get() devolve as datas e as séries, e é relido a cada desenho
+const chart=(id,tip,H,get,cols,fmt,grid,dec=0)=>{const e=$(id);let W=0,x,y,ds,tt;
+const draw=()=>{W=e.clientWidth;if(!W)return;const g=get();ds=g.d;tt=ds.map(d=>Date.parse(d));const all=g.s.flat(),lo=Math.min(...all),hi=Math.max(...all),pd=(hi-lo)*.06||1,L=46,R=8,B=26,N=ds.length-1;
+x=i=>L+(tt[i]-tt[0])/(tt[N]-tt[0])*(W-L-R);y=v=>8+(hi+pd-v)/(hi-lo+2*pd)*(H-B-8);
+e.setAttribute('viewBox',`0 0 ${W} ${H}`);e.style.height=H+'px';let h='';const q=(hi-lo)/4||1,b=10**Math.floor(Math.log10(q)),st=[1,2,5,10].map(k=>k*b).find(k=>k>=q);
+for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)h+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${grid}" stroke-opacity=".45"/><text x="${L-8}" y="${y(v)+5}" text-anchor="end">${n(v,dec)}</text>`;
+const curto=tt[N]-tt[0]<4e10,k=curto?7:4;let u=-99;
+ds.forEach((d,i)=>{if(i&&d.slice(0,k)!==ds[i-1].slice(0,k)&&x(i)-u>66&&x(i)<W-26&&x(i)>L+14){u=x(i);h+=`<text x="${u}" y="${H-5}" text-anchor="middle">${curto?M[d.slice(5,7)-1]+' '+d.slice(2,4):d.slice(0,4)}</text>`}});
+g.s.forEach((z,j)=>h+=`<path d="${z.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join('')}" fill="none" stroke="${cols[j]}" stroke-width="2" stroke-linejoin="round"/>`);
+e.innerHTML=h+`<line class="cur" y1="8" y2="${H-B}" stroke="${grid}" visibility="hidden"/>`;show(N)};
+const show=i=>$(tip).textContent=fmt(i,get());
+e.onpointermove=ev=>{if(!x)return;const z=tt[0]+(ev.clientX-e.getBoundingClientRect().left-46)/(W-54)*(tt.at(-1)-tt[0]);let i=tt.findIndex(v=>v>=z);if(i<0)i=tt.length-1;if(i&&z-tt[i-1]<tt[i]-z)i--;const c=e.querySelector('.cur');c.setAttribute('x1',x(i));c.setAttribute('x2',x(i));c.setAttribute('visibility','visible');show(i)};
+e.onpointerleave=()=>{e.querySelector('.cur')?.setAttribute('visibility','hidden');if(ds)show(ds.length-1)};
+const ro=new ResizeObserver(()=>{if(e.clientWidth&&e.clientWidth!==W)draw()});ro.observe(e);return draw};
+
+// Lâmina
+$('cd').textContent=`Cota em ${dt(D.fim)}`;$('cota').textContent=n(U[1]);
+$('dia').textContent=`${s(D.rent[0][1])}% no dia`;
+$('mini').innerHTML=[1,2,3,8].map(i=>{const r=D.rent[i];return`<dt>${r[0]}</dt><dd>${i===8?n(r[4][0])+'% a.a.':s(r[1])+'%'}</dd>`}).join('');
+let P='Tudo',cache;const PS={'1A':1,'3A':3,'5A':5,'Tudo':0};
+const corte=()=>{if(cache)return cache;let a=S;if(PS[P]){const l=(+D.fim.slice(0,4)-PS[P])+D.fim.slice(4);let i=S.findIndex(r=>r[0]>l);a=S.slice(Math.max(0,i-1))}
+return cache={d:a.map(r=>r[0]),s:[a.map(r=>100*r[2]/a[0][2]),a.map(r=>100*r[1]/a[0][1])]}};
+const gc=chart('gc','tc',330,corte,['#8fd0e6','#ff8a63'],(i,g)=>`${dt(g.d[i])}: fundo ${n(g.s[1][i],1)}, benchmark ${n(g.s[0][i],1)}`,'#6f9ba0');
+const per=()=>{$('per').innerHTML=Object.keys(PS).map(k=>`<button aria-pressed="${k===P}">${k}</button>`).join('')};per();
+$('per').onclick=e=>{const b=e.target.closest('button');if(!b)return;P=b.textContent;cache=null;per();[...$('per').children].find(z=>z.textContent===P).focus();gc()};
+const V=D.vivo,vt=V.n?`Desde então, em ${V.n} ${V.n>1?'pregões':'pregão'} com as regras já fixadas, o fundo rendeu ${s(V.r[0])}%, o benchmark ${s(V.r[1])}% e uma carteira fixa com mais ações ${s(V.r[2])}%.${V.n<252?' Ainda é cedo para concluir algo.':''}`:'Dali em diante, as regras estão fixas e o resultado passa a ser um teste real.';$('vivo').textContent=vt;
+const pa=(r,i)=>r[4]?` <span class="m">(${n(r[4][i],1)})</span>`:'';
+$('ren').innerHTML=D.rent.map(r=>`<tr><td>${r[0]}</td><td>${n(r[1])}${pa(r,0)}</td><td>${n(r[2])}${pa(r,1)}</td><td${cor(r[1]-r[2])}>${s(r[1]-r[2])}</td></tr>`).join('');
+const R=D.risco,rk=[['Volatilidade ao ano','vol','%'],['Sharpe','sharpe',''],['Sortino','sortino',''],['Maior queda','queda','%'],['VaR diário, 95%','var','%'],['Melhor mês','melhor','%'],['Pior mês','pior','%'],['Meses positivos','positivos','%',0]];
+$('ris').innerHTML=rk.map(([t,k,u,c=2])=>`<tr><td>${t}</td>${[R.ano[0],R.ano[1],R.todo[0],R.todo[1]].map(o=>`<td>${n(o[k],c)}${u}</td>`).join('')}</tr>`).join('');
+$('rel').innerHTML=[['Tracking error','te','%'],['Information ratio','ir',''],['Beta','beta',''],['Correlação','corr','',3],['Meses acima do benchmark','acima','%',0]].map(([t,k,u,c=2])=>`<tr><td>${t}</td><td>${n(D.rel.ano[k],c)}${u}</td><td>${n(D.rel.todo[k],c)}${u}</td></tr>`).join('')+`<tr><td>Giro por ano, compras mais vendas</td><td></td><td>${n(D.giro,0)}%</td></tr>`;
+const Q={d:S.map(r=>r[0]),s:[D.quedas[1],D.quedas[0]]};
+chart('gq','tq',240,()=>Q,['var(--c1)','var(--c2)'],i=>`${dt(Q.d[i])}: fundo ${n(Q.s[1][i],1)}%, benchmark ${n(Q.s[0][i],1)}%`,'var(--mute)');
+$('men').innerHTML=`<thead><tr><th>Ano</th>${M.map(m=>`<th>${m}</th>`).join('')}<th>Fundo</th><th>Bench.</th></tr></thead><tbody>`+D.mensal.map(([a,m,f,b])=>`<tr><td>${a}</td>${m.map(v=>v===null?'<td></td>':`<td${cor(v)}>${n(v,1)}</td>`).join('')}<td class="tot${f<0?' neg':''}">${n(f,1)}</td><td${cor(b)}>${n(b,1)}</td></tr>`).join('')+'</tbody>';
+const cv=Object.entries(D.carteira),nm={ACWI:'Ações globais',AGG:'Títulos dos EUA'};
+$('cartd').textContent=`Pesos do rebalanceamento de ${dt(D.decisao.execucao)}.`;
+$('cart').innerHTML=cv.map(([k,v])=>`<div class="row"><b>${k}</b><div><i style="display:block;height:12px;border-radius:0 4px 4px 0;width:${v}%;background:var(--c1)"></i></div><span>${n(v,1)}%</span></div><p class="m" style="margin:0 0 6px 72px;font-size:15px">${nm[k]||''}</p>`).join('');
+const di=D.rent.at(-1);$('fixa').textContent=`Uma carteira fixa em 64,5% de ações, sem sinal algum, rendeu ${n(di[4][2])}% ao ano desde o início, contra ${n(di[4][0])}% do fundo e ${n(di[4][1])}% do benchmark.`;
+
+// Carteira
+const div=(k,v,mx,c=1)=>`<div class="row"><b>${k}</b><div class="ax"><i style="${v>=0?'left:50%;border-radius:0 4px 4px 0':'right:50%;border-radius:4px 0 0 4px'};width:${Math.abs(v)/mx*50}%;background:var(--c${v>=0?1:2})"></i></div><span>${s(v,c)}</span></div>`;
+const T=$('mes'),G=D.meses;T.max=G.length-1;T.value=T.max;
+const mes=()=>{const[d,a,x,z,te]=G[+T.value];$('qual').textContent=dt(d);$('tilt').innerHTML=div('ACWI',a,10)+div('AGG',-a,10);$('ic').innerHTML='<div>Momentum cruzado</div>'+div('',x,1,2)+'<div>Volatilidade</div>'+div('',z,1,2);$('te').innerHTML=`Tracking error previsto: <b>${n(te)}%</b> ao ano`;T.setAttribute('aria-valuetext',dt(d))};
 T.oninput=mes;$('ant').onclick=()=>{T.stepDown();mes()};$('prox').onclick=()=>{T.stepUp();mes()};mes();
-$('ano').innerHTML=D.anual.map(([a,f,b])=>`<tr><td>${a}</td><td>${n(f,1)}%</td><td>${n(b,1)}%</td><td style="color:var(${f<b?'--fire':'--ink'})">${s(f-b,1)}</td></tr>`).reverse().join('');
-$('cd').textContent=`Pesos do rebalanceamento de ${dt(D.meses.at(-1).d)}, em % do fundo.`;
-const cv=Object.entries(D.carteira),cm=Math.max(...cv.map(c=>c[1]));$('cart').innerHTML=cv.map(([k,v])=>`<div class="row" title="${D.nomes[k]||k}"><b>${k}</b><div><i style="display:block;height:12px;border-radius:0 4px 4px 0;width:${v/cm*100}%;background:var(--c1)"></i></div><span>${n(v,1)}%</span></div>`).join('');
+const A={d:G.map(g=>g[0]),s:[G.map(()=>60),G.map(g=>60+g[1])]};
+chart('ga','ta',260,()=>A,['var(--c1)','var(--c2)'],i=>`${dt(A.d[i])}: ${n(A.s[1][i],1)}% em ações`,'var(--mute)');
+
+// Estratégia: contas do último rebalanceamento
+const X=D.decisao,pc=(v,c=2)=>n(100*v,c)+'%',quando=dt(X.sinal);
+$('e1').innerHTML=`<b>Em ${quando}:</b> ACWI ${pc(X.r12.ACWI)}, AGG ${pc(X.r12.AGG)}, SHY ${pc(X.r12.SHY)}. Nota s₁ = ${s(X.s1)}.`;
+$('e2').innerHTML=`<b>Em ${quando}:</b> σ histórica ${pc(X.vol_longa,1)} e σ₂₁ ${pc(X.vol_curta,1)}, ao ano. Nota s₂ = ${s(X.s2)}.`;
+$('e3').innerHTML=`<b>Em ${quando}:</b> τ = ${pc(X.tau,1)}, a₁ = ${s(100*X.parcelas[0])} e a₂ = ${s(100*X.parcelas[1])} pontos. O desvio final foi de ${s(100*X.desvio)} pontos: ${n(60+100*X.desvio,1)}% em ACWI e ${n(40-100*X.desvio,1)}% em AGG.`;
+
+// Backtest
+const m=D.m;$('bres').textContent=`De 2010 a 2026, o fundo rendeu ${pc(m.retorno_fundo)} ao ano, contra ${pc(m.retorno_bench)} do benchmark, com tracking error de ${pc(m.te)}. A diferença, com t de ${n(m.t_stat)}, não se distingue do acaso.`;
+const L={d:S.map(r=>r[0]),s:[S.map(r=>100*r[1]/r[2])]};chart('gr','tr',220,()=>L,['var(--c2)'],i=>`${dt(L.d[i])}: ${n(L.s[0][i],1)}`,'var(--mute)');
+$('dev').innerHTML=D.dev.map(([a,e,ir,p,q,ok])=>`<tr class="${ok?'on':''}"><td>${a}</td><td>${s(e)}</td><td>${n(ir)}</td><td>${s(p)}</td><td>${s(q)}</td><td>${ok?'Passou':'Não passou'}</td></tr>`).join('');
+$('dv').textContent=n(D.desvio,1);$('fat').innerHTML=D.fatias.map(([a,x,t,c])=>`<tr><td>${a}</td><td>${s(x)}</td><td>${n(t)}</td><td>${s(c)}</td></tr>`).join('');
+$('fatn').textContent=`A maior queda foi de ${n(100*m.queda_fundo,1)}% no fundo e de ${n(100*D.ctl.queda,1)}% na carteira fixa. Contra ela, o fundo ficou ${s(100*D.ctl.contra)} ponto por ano, com t de ${n(D.ctl.t)}.`;
+$('sf').textContent=`Dados até ${dt(D.sens_fim)}.`;
 $('sen').innerHTML=D.sens.map(([a,x,t,z])=>`<tr class="${a.includes('final')?'on':''}"><td>${a}</td><td>${s(x)}</td><td>${n(t)}</td><td>${n(z)}</td></tr>`).join('');
+
+// Estrela da identidade
+const star=(R,k)=>{let d='';for(let i=0;i<180;i++){const a=i*Math.PI/90,t=Math.abs(((a*2.5/Math.PI+.5)%1)-.5)*2,r=R*((1-k)+k*Math.pow(1-t,1.35))*(1+.035*Math.sin(7*a+1));d+=(i?'L':'M')+(50+r*Math.sin(a)).toFixed(1)+' '+(52-r*Math.cos(a)).toFixed(1)}return d+'Z'};
+$('logo').setAttribute('viewBox','0 0 100 100');$('logo').innerHTML=[[48,.6,3],[34,.5,2.4],[21,.34,2]].map(([r,k,w])=>`<path d="${star(r,k)}" fill="none" stroke="#f4f8f6" stroke-width="${w}"/>`).join('')+'<circle cx="50" cy="52" r="5" fill="#ff8a63"/>';
+
+// Abas: o endereço guarda a aba aberta
+const abas=['lamina','carteira','estrategia','backtest'],abrir=()=>{const h=location.hash.slice(1),a=abas.includes(h)?h:'lamina';abas.forEach(k=>$('p-'+k).hidden=k!==a);document.querySelectorAll('nav a').forEach(l=>l.hash==='#'+a?l.setAttribute('aria-current','page'):l.removeAttribute('aria-current'));scrollTo(0,0)};
+addEventListener('hashchange',abrir);abrir();
 }</script></body></html>
