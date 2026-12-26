@@ -185,6 +185,8 @@ def simular_controle(inicio=INICIO, precos=None):
 def main(baixar=False):
     carregar_dados(baixar)
     diario, carteiras, decisoes = simular_v5()
+    if diario.index[-1] >= pd.Timestamp("2027-01-01"):
+        raise SystemExit("De 2027 em diante a cota é a da versão 6. Use ATUALIZAR.py.")
     diario["controle"] = simular_controle()["fundo"]
     diario["cota_fundo"] = 100 * (1 + diario["fundo"]).cumprod()
     diario["cota_bench"] = 100 * (1 + diario["bench"]).cumprod()

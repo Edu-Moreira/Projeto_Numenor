@@ -15,14 +15,15 @@ import numpy as np
 import pandas as pd
 
 import PESQUISA as pq
+import VEICULO
 from config import BENCHMARK_PESOS
 from FUNDO import PASTA, simular_controle, simular_v5
 from TILT import baixar_dados
 
-ATIVOS = ["ACWI", "AGG", "SHY", "SHV", "IVV"]   # tudo o que a versão 5 usa
+ATIVOS = ["ACWI", "AGG", "SHY", "SHV", "IVV", "IXUS"]   # tudo o que a versão 6 usa
 REVISAVEIS = 5                          # pregões recentes que ainda podem mudar
 TOLERANCIA = 5e-4                       # diferença máxima no retorno diário travado
-SALTO_MAXIMO = {"ACWI": 0.15, "AGG": 0.06}
+SALTO_MAXIMO = {"ACWI": 0.15, "IVV": 0.15, "IXUS": 0.15, "AGG": 0.06}
 
 
 def baixar(tentativas=4):
@@ -57,7 +58,9 @@ def conferir_precos(precos):
 
 def juntar(antigo, novo, trava):
     """Linhas travadas vêm do arquivo; as demais, do cálculo novo."""
-    novo = novo.reindex(columns=antigo.columns, fill_value=0.0)
+    # Um ETF que entra na carteira ganha coluna, com zero no passado
+    colunas = antigo.columns.union(novo.columns[(novo != 0).any()], sort=False)
+    antigo, novo = (t.reindex(columns=colunas, fill_value=0.0) for t in (antigo, novo))
     return pd.concat([antigo[:trava], novo[novo.index > trava]])
 
 
@@ -75,12 +78,14 @@ def detalhar_decisao(longos, execucao, pesos):
     desvio = sum(parcelas)
     desvio = float(np.clip(desvio, -pq.TE_FUNDO / tau, pq.TE_FUNDO / tau).clip(-teto, teto))
     # A conta mostrada na página tem de dar o peso que o motor escolheu
-    if abs(BENCHMARK_PESOS["ACWI"] + desvio - pesos["ACWI"]) > 1e-6:
+    acoes = float(pesos.reindex(["ACWI", *VEICULO.CESTA]).sum())
+    if abs(BENCHMARK_PESOS["ACWI"] + desvio - acoes) > 1e-6:
         raise ValueError("A conta detalhada não reproduz o peso do fundo.")
     return {"sinal": f"{p.index[-1]:%Y-%m-%d}", "execucao": f"{execucao:%Y-%m-%d}", "r12": r12,
             "s1": s1, "s2": s2, "vol_longa": float(acwi.std() * 252 ** 0.5),
             "vol_curta": float(acwi.tail(21).std() * 252 ** 0.5), "tau": tau,
-            "parcelas": parcelas, "desvio": desvio}
+            "parcelas": parcelas, "desvio": desvio,
+            "peso_ivv": float(pesos["IVV"] / acoes) if pesos["ACWI"] == 0 else None}
 
 
 def atualizar(precos, cota, carteiras, decisoes):
@@ -91,6 +96,7 @@ def atualizar(precos, cota, carteiras, decisoes):
     pq.carregar_dados = lambda: (precos, None)
     longos = pq.precos_longos()
     diario, cart, dec = simular_v5(precos=longos)
+    diario, cart = VEICULO.aplicar(longos, diario, cart)
     diario["controle"] = simular_controle(precos=longos)["fundo"]
 
     trava = cota.index[-1 - REVISAVEIS]

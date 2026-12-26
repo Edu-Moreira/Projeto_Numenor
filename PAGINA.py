@@ -104,7 +104,8 @@ def main():
     if abs(final["excesso"] - metricas(ate)["excesso"]) > 5e-5:
         raise ValueError("Rode FUNDO.py e SENSIBILIDADE.py antes: resultados diferentes.")
 
-    desvios = carteiras - pd.Series(BENCHMARK_PESOS).reindex(carteiras.columns).fillna(0)
+    # Ações em ACWI até 2026; de 2027 em diante, em IVV e IXUS
+    desvios = 1 - carteiras["AGG"] - BENCHMARK_PESOS["ACWI"]
     contra = metricas(ate.assign(bench=ate["controle"]))
     fatias = {"2010 a 2018, usado para escolher": ate[:"2018-12-31"],
               "2019 a 2026, conferência": ate["2019-01-01":], "2010 a 2026": ate}
@@ -128,10 +129,10 @@ def main():
                     100 * metricas(d.assign(fundo=d["controle"]))["excesso"]]
                    for nome, d in fatias.items()],
         "dev": [[r.livro, r.excesso, r.ir, r._8, r._9, bool(r.aprovado)] for r in dev.itertuples()],
-        "desvio": 100 * float(desvios[:final["fim"]]["ACWI"].mean()),
-        "meses": [[f"{d:%Y-%m-%d}", round(100 * linha["ACWI"], 1),
+        "desvio": 100 * float(desvios[:final["fim"]].mean()),
+        "meses": [[f"{d:%Y-%m-%d}", round(100 * v, 1),
                    *(round(decisoes.at[d, c], 2) for c in LIVROS_V5),
-                   round(100 * decisoes.at[d, "te"], 2)] for d, linha in desvios.iterrows()],
+                   round(100 * decisoes.at[d, "te"], 2)] for d, v in desvios.items()],
         "carteira": {k: round(100 * v, 1) for k, v in
                      carteiras.iloc[-1].sort_values(ascending=False).items() if v >= 0.0005},
         "sens": [[r.variante, round(100 * r.excesso, 2), round(100 * r.te, 2), round(r.t, 2)]
