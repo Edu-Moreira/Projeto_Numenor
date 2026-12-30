@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fundo-modelo Númenor</title>
-<meta name="description" content="Lâmina diária de um fundo quantitativo simulado: cota, risco, regras de trading com fórmulas e backtest.">
-<meta property="og:title" content="Fundo-modelo Númenor"><meta property="og:type" content="website">
-<meta property="og:description" content="Lâmina diária de um fundo quantitativo simulado: cota, risco, regras de trading com fórmulas e backtest.">
+<title>Númenor, fundo-modelo quantitativo</title>
+<meta name="description" content="Um fundo quantitativo com regras abertas: 60% ações globais, 40% títulos e dois sinais que ajustam o risco todo mês. Cota diária desde 4 de janeiro de 2027.">
+<meta property="og:title" content="Númenor: um fundo quant que mostra cada decisão"><meta property="og:url" content="https://edu-moreira.github.io/Projeto_Numenor/"><meta property="og:image" content="https://edu-moreira.github.io/Projeto_Numenor/imagens/cota.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="627"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website">
+<meta property="og:description" content="Um fundo quantitativo com regras abertas: 60% ações globais, 40% títulos e dois sinais que ajustam o risco todo mês. Cota diária desde 4 de janeiro de 2027.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b4650'/%3E%3Cpath d='M16 4l3 9 9 0-7 6 3 9-8-6-8 6 3-9-7-6 9 0z' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Marcellus&display=swap">
@@ -21,7 +21,7 @@ header{padding-block:18px 0!important}
 .brand{display:flex;gap:12px;align-items:center;font:22px Marcellus,Georgia,serif;text-decoration:none}.brand svg{width:40px;height:40px}
 nav{display:flex;overflow-x:auto}nav a{flex:none;padding:12px 16px;min-height:48px;text-decoration:none;border-bottom:3px solid transparent;color:var(--foam)}nav a:hover{color:#fff}nav a[aria-current]{color:#fff;font-weight:600;border-color:#ff8a63}
 [hidden]{display:none!important}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);gap:44px;align-items:center}
+.hero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px;align-items:center}
 .nav b{display:block;font:400 clamp(54px,7vw,84px)/1 Marcellus,Georgia,serif;margin:6px 0 4px}.nav dl{display:grid;grid-template-columns:auto auto;justify-content:start;gap:4px 24px;margin:20px 0 0;font-variant-numeric:tabular-nums}.nav dt{color:var(--foam)}.nav dd{margin:0;text-align:right;font-weight:600}
 .ch{width:100%;display:block;touch-action:pan-y}.ch text{font:14px "IBM Plex Sans",sans-serif;fill:var(--mute)}.sea .ch text{fill:#d5e6e4}
 .tip{min-height:26px;font-size:15px;font-variant-numeric:tabular-nums}
@@ -35,46 +35,60 @@ button{font:600 16px "IBM Plex Sans",sans-serif;min-width:44px;min-height:44px;b
 input[type=range]{flex:1 1 200px;height:44px;accent-color:var(--c1)}output{font:24px Marcellus,Georgia,serif;min-width:172px}
 :focus-visible{outline:3px solid var(--c2);outline-offset:2px}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:8px 0 8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}th{font-weight:600}th:first-child,td:first-child{text-align:left;padding-left:0;white-space:normal}tr.on td{font-weight:700}.neg{color:var(--fire)}.sea th,.sea td{border-color:#3b7079}
-#men{font-size:15px}#men td:first-child,#men th:first-child{position:sticky;left:0;background:var(--bg);font-weight:600;padding-right:8px}#men .tot{font-weight:600}
+.men{font-size:15px}.men td:first-child,.men th:first-child{position:sticky;left:0;background:var(--bg);font-weight:600;padding-right:8px}.men .tot{font-weight:600}
 .f{background:var(--panel);padding:18px 20px;margin:0 0 14px;overflow-x:auto;font-size:19px}.pan .f{background:var(--bg)}math{font-size:1.08em}.f math+math{margin-left:0}.ex{border-top:1px solid var(--line);padding-top:10px;font-size:15.5px}
 .sinal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 44px;margin-bottom:44px}.sinal>h3{grid-column:1/-1;font-size:26px;margin:0}
+.lead{font-size:19px;margin:18px 0 26px}.abre h1{font-size:clamp(36px,4.6vw,58px)}.peq{font-size:15px}.acoes{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}.bt{background:#f4f8f6;color:#0b4650;font-weight:600;padding:12px 20px;border-radius:4px;text-decoration:none}.bt:hover{background:#fff}
+.nav h2{font:600 17px "IBM Plex Sans",sans-serif;margin:0}.datas{margin:22px 0 0;display:grid;grid-template-columns:auto 1fr;gap:10px 20px}.nav .datas{justify-content:stretch;grid-template-columns:auto 1fr}.nav .datas dd{text-align:left;font-weight:400}.datas dt{color:var(--foam);white-space:nowrap}.datas dd{margin:0}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin-top:22px}.filtro{flex-wrap:wrap;margin:20px 0 8px}.filtro button{padding:0 14px}.filtro button[aria-pressed=true]{border-color:var(--c2)}
+.ev{display:grid;grid-template-columns:170px minmax(0,1fr);gap:4px 28px;padding:20px 0;border-top:1px solid var(--line)}.ev time{color:var(--mute)}.ev p{margin:0}#ult .ev{grid-template-columns:minmax(0,1fr);padding:14px 0}#ult .ev:first-child{border:0;padding-top:0}#ult{margin-bottom:14px}
 li{margin-bottom:9px;max-width:70ch}ul{padding-left:20px;margin:0}
-@media(max-width:860px){.hero,.two,.sinal{grid-template-columns:minmax(0,1fr);gap:24px}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}th,td{font-size:14px;padding-left:8px}nav a{padding-inline:11px}.f{font-size:16px;padding:14px}}
+@media(max-width:860px){.hero,.two,.sinal,.tres,.ev{grid-template-columns:minmax(0,1fr);gap:24px}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}th,td{font-size:14px;padding-left:8px}nav{width:100%;justify-content:space-between}nav a{padding-inline:4px;font-size:15px}.f{font-size:16px;padding:14px}}
 </style></head><body>
 <header class="band sea"><div class="in bar">
 <a class="brand" href="#lamina" style="color:#fff"><svg id="logo" aria-hidden="true"></svg>Númenor</a>
-<nav aria-label="Seções"><a href="#lamina">Lâmina</a><a href="#carteira">Carteira</a><a href="#estrategia">Estratégia</a><a href="#backtest">Backtest</a></nav>
+<nav aria-label="Seções"><a href="#lamina">O fundo</a><a href="#carteira">Carteira</a><a href="#estrategia">Estratégia</a><a href="#diario">Diário</a><a href="#backtest">Backtest</a></nav>
 </div></header>
 <main>
 
 <div class="aba" id="p-lamina">
-<section class="band sea"><div class="in hero">
-<div class="nav"><h1 style="font-size:26px">Fundo-modelo Númenor</h1><span class="m" id="cd"></span><b id="cota"></b><span id="dia"></span><dl id="mini"></dl></div>
-<div><div class="leg"><div><span><i style="background:#ff8a63"></i>Fundo</span><span><i style="background:#8fd0e6"></i>Benchmark 60/40</span></div><div class="per" id="per" role="group" aria-label="Período do gráfico"></div></div>
-<svg class="ch" id="gc" role="img" aria-label="Cota do fundo e do benchmark"></svg><div class="tip" id="tc"></div></div>
+<section class="band sea abre"><div class="in hero">
+<div><h1>Um fundo quant que mostra cada decisão</h1>
+<p class="lead">O Númenor parte de 60% em ações globais e 40% em títulos dos EUA. Todo mês, dois sinais decidem quanto risco correr. As regras são públicas, e a cota sai todo dia.</p>
+<p class="acoes"><a class="bt" href="#estrategia">Ver como ele decide</a><a href="#diario">Acompanhar o diário</a></p>
+<p class="m peq">Fundo-modelo: carteira simulada, sem captação.</p></div>
+<div id="painel"></div>
 </div></section>
-<section class="band"><div class="in">
-<p style="max-width:none"><b>Desempenho simulado.</b> A cota até 24 de dezembro de 2026 vem de um backtest. <span id="vivo"></span> Não é um fundo registrado, uma oferta nem recomendação de investimento.</p>
-<div class="two" style="margin-top:30px"><div><h2>Rentabilidade</h2><table><thead><tr><th>Período</th><th>Fundo</th><th>Bench.</th><th>Diferença</th></tr></thead><tbody id="ren"></tbody></table><p class="m" style="margin-top:10px">Em %. Entre parênteses, retorno ao ano. Nas métricas mensais, o mês atual conta até a data da cota.</p></div>
-<div><h2>Risco</h2><table><thead><tr><th></th><th colspan="2">12 meses</th><th colspan="2">Desde o início</th></tr><tr><th></th><th>Fundo</th><th>Bench.</th><th>Fundo</th><th>Bench.</th></tr></thead><tbody id="ris"></tbody></table></div></div>
+<section class="band" id="vivo" hidden><div class="in">
+<div class="two"><div><h2>Rentabilidade</h2><table><thead><tr><th>Período</th><th>Fundo</th><th>Bench.</th><th>Diferença</th></tr></thead><tbody id="ren"></tbody></table><p class="m peq" style="margin-top:10px" id="renn"></p></div>
+<div><h2>O que fez a diferença</h2><p>Pontos acima ou abaixo do benchmark desde a estreia, por origem.</p><div id="ori"></div><div id="ris"></div></div></div>
+</div></section>
+<section class="band"><div class="in"><h2>Feito para ser conferido</h2>
+<div class="tres"><div><h3>Regras antes do resultado</h3><p>As hipóteses e os critérios foram escritos antes dos testes. Os sinais estão fixos desde 26 de dezembro de 2026, antes da estreia.</p></div>
+<div><h3>Risco com limite</h3><p>Os sinais miram no máximo 1,25% de tracking error ao ano. A fatia de ações fica entre 50% e 70%, sem alavancagem nem venda a descoberto.</p></div>
+<div><h3>Tudo aberto</h3><p>Código, fórmulas, carteiras e cota diária são públicos. Os testes que não deram certo também estão no backtest.</p></div></div>
 </div></section>
 <section class="band pan"><div class="in two">
-<div><h2>Fundo contra o benchmark</h2><table><thead><tr><th></th><th>12 meses</th><th>Desde o início</th></tr></thead><tbody id="rel"></tbody></table></div>
-<div><h2>Queda desde o pico</h2><svg class="ch" id="gq" role="img" aria-label="Queda do fundo e do benchmark desde o maior valor"></svg><div class="tip" id="tq"></div><p class="m" style="margin:0 0 6px;font-size:15px">Pior fechamento de cada semana.</p><div class="leg" style="justify-content:start"><span><i style="background:var(--c2)"></i>Fundo</span><span><i style="background:var(--c1)"></i>Benchmark</span></div></div>
+<div><h2>Carteira atual</h2><p class="m" id="cartd"></p><div id="cart"></div><p style="margin-top:16px"><a href="#carteira">Ver os desvios de cada mês</a></p></div>
+<div><h2>Últimos acontecimentos</h2><div id="ult"></div><p><a href="#diario">Abrir o diário completo</a></p></div>
 </div></section>
-<section class="band"><div class="in"><h2>Retorno mês a mês</h2><div class="scroll" tabindex="0" role="region" aria-label="Retorno mensal"><table id="men"></table></div><p class="m" style="margin-top:10px">Retorno do fundo em %, já com custos de negociação.</p></div></section>
-<section class="band pan"><div class="in two">
+<section class="band sea"><div class="in two">
+<div><h2>O que o backtest mostra</h2><p id="fixa"></p><p><a href="#backtest">Ver o backtest completo e suas limitações</a></p></div>
+<div><table><thead><tr><th>Backtest, 2010 a 2026</th><th>Fundo</th><th>Benchmark</th></tr></thead><tbody id="bt3"></tbody></table><p class="m peq" style="margin-top:10px">Simulação com dados passados, em dólar, sem taxa de administração nem impostos. Não garante resultado futuro.</p></div>
+</div></section>
+<section class="band" id="mesv" hidden><div class="in"><h2>Retorno mês a mês</h2><div class="scroll" tabindex="0" role="region" aria-label="Retorno mensal da cota pública"><table class="men" id="menv"></table></div><p class="m peq" style="margin-top:10px">Em %, com custos de negociação. A cota começa em 4 de janeiro de 2027.</p></div></section>
+<section class="band"><div class="in two">
 <div><h2>Características</h2><table><tbody>
-<tr><td>Classe</td><td>Multiativos global</td></tr><tr><td>Benchmark</td><td>60% ACWI, 40% AGG</td></tr><tr><td>Moeda</td><td>Dólar</td></tr><tr><td>Início da simulação</td><td>31/12/2009, cota 100</td></tr><tr><td>Rebalanceamento</td><td>Mensal</td></tr><tr><td>Tracking error dos sinais</td><td>Até 1,25% ao ano</td></tr><tr><td>Fatia de ações</td><td>De 50% a 70%</td></tr><tr><td>ETFs de ações</td><td>ACWI até 2026; IVV e IXUS a partir de 2027</td></tr><tr><td>Custo por negociação</td><td>0,10%</td></tr><tr><td>Taxa de administração</td><td>Não incluída</td></tr><tr><td>Atualização</td><td>Diária, após Nova York</td></tr></tbody></table></div>
-<div><h2>Carteira atual</h2><p class="m" id="cartd"></p><div id="cart"></div><p style="margin-top:16px"><a href="#carteira">Ver os desvios de cada mês</a></p>
-<h3 style="margin-top:30px">O que o processo entrega</h3><p id="fixa"></p><p><a href="#backtest">Ver o backtest e a comparação com uma carteira fixa</a></p></div>
+<tr><td>Estreia</td><td>04/01/2027, cota 100</td></tr><tr><td>Classe</td><td>Multiativos global</td></tr><tr><td>Benchmark</td><td>60% ACWI, 40% AGG</td></tr><tr><td>Moeda</td><td>Dólar</td></tr><tr><td>Rebalanceamento</td><td>Mensal</td></tr><tr><td>Fatia de ações</td><td>De 50% a 70%</td></tr></tbody></table></div>
+<div><h2>Custos e atualização</h2><table><tbody>
+<tr><td>ETFs</td><td>IVV, IXUS e AGG</td></tr><tr><td>Custo por negociação</td><td>0,10%</td></tr><tr><td>Montagem da carteira</td><td>0,10%, na primeira variação</td></tr><tr><td>Taxa de administração</td><td>Não incluída</td></tr><tr><td>Atualização</td><td>Diária, após Nova York</td></tr><tr><td>Preços</td><td>Yahoo Finance, sem auditoria</td></tr></tbody></table></div>
 </div></section>
 </div>
 
 <div class="aba" id="p-carteira" hidden>
 <section class="band"><div class="in"><h1>A carteira em cada mês</h1>
-<p style="margin-top:14px">O fundo começa no benchmark: 60% em ações globais e 40% em títulos dos EUA (AGG). Todo mês dois sinais decidem quanto passar de um para o outro. Escolha um mês:</p>
+<p style="margin-top:14px">O ponto de partida é o benchmark: 60% em ações globais e 40% em títulos dos EUA (AGG). Todo mês dois sinais decidem quanto passar de um para o outro. Os meses até dezembro de 2026 são do backtest. Escolha um mês:</p>
 <div class="pick"><button id="ant" aria-label="Mês anterior">‹</button><input type="range" id="mes" min="0" aria-label="Mês do rebalanceamento"><button id="prox" aria-label="Próximo mês">›</button><output id="qual" for="mes"></output></div>
 <div class="two"><div><h3>Desvio sobre o benchmark, em pontos</h3><div id="tilt"></div><p id="te" style="margin-top:12px"></p></div>
 <div><h3>Nota de cada sinal</h3><p class="m">De −1 a +1, só com o que se sabia na data. Positiva pede mais ações; negativa, mais títulos.</p><div id="ic"></div></div></div>
@@ -108,21 +122,35 @@ li{margin-bottom:9px;max-width:70ch}ul{padding-left:20px;margin:0}
 <div><div class="f"><math display="block"><msub><mi>a</mi><mi>k</mi></msub><mo>=</mo><msub><mi>s</mi><mi>k</mi></msub><mfrac><mrow><mn>1,0</mn><mi>%</mi></mrow><mi>τ</mi></mfrac><mo>,</mo><mspace width=".6em"/><mo>|</mo><msub><mi>a</mi><mi>k</mi></msub><mo>|</mo><mo>≤</mo><mn>10</mn><mi>%</mi></math><br>
 <math display="block"><mo>|</mo><mi>a</mi><mo>|</mo><mo>=</mo><mi>min</mi><mrow><mo>(</mo><mo>|</mo><msub><mi>a</mi><mn>1</mn></msub><mo>+</mo><msub><mi>a</mi><mn>2</mn></msub><mo>|</mo><mo>,</mo><mfrac><mrow><mn>1,25</mn><mi>%</mi></mrow><mi>τ</mi></mfrac><mo>,</mo><mn>10</mn><mi>%</mi><mo>)</mo></mrow></math><br>
 <math display="block"><msub><mi>w</mi><mtext>ações</mtext></msub><mo>=</mo><mn>60</mn><mi>%</mi><mo>+</mo><mi>a</mi><mo>,</mo><mspace width=".6em"/><msub><mi>w</mi><mtext>AGG</mtext></msub><mo>=</mo><mn>40</mn><mi>%</mi><mo>−</mo><mi>a</mi></math></div><p class="m">O sinal de a é o mesmo de a₁ + a₂.</p><p class="ex" id="e3"></p></div></div>
-<div class="sinal"><h3>Os ETFs de ações, a partir de janeiro de 2027</h3><div><p>Até 2026 a fatia de ações fica no ACWI, que cobra 0,32% ao ano. No primeiro rebalanceamento de 2027 ela passa para dois ETFs que, juntos, o imitam: IVV (EUA, 0,03%) e IXUS (resto do mundo, 0,07%). Os sinais e o benchmark não mudam.</p><p><b>O ganho esperado é economia de taxa, não acerto de mercado.</b> De 2014 a 2026, no teste, foi de 0,20 ponto ao ano, com t de 1,5. A troca custa cerca de 0,12 ponto uma única vez. A cesta não copia o ACWI com perfeição: soma ao fundo um desvio próprio de cerca de 0,7% ao ano, que pode ajudar ou atrapalhar.</p></div>
+<div class="sinal"><h3>Os ETFs de ações</h3><div><p>No backtest, a fatia de ações fica no ACWI, que cobra 0,32% ao ano. O fundo estreia com dois ETFs que, juntos, o imitam: IVV (EUA, 0,03%) e IXUS (resto do mundo, 0,07%). Os sinais e o benchmark não mudam.</p><p><b>O ganho esperado é economia de taxa, não acerto de mercado.</b> De 2014 a 2026, no teste, foi de 0,20 ponto ao ano, com t de 1,5. A cesta não copia o ACWI com perfeição: soma ao fundo um desvio próprio de cerca de 0,7% ao ano, que pode ajudar ou atrapalhar.</p></div>
 <div><div class="f"><math display="block"><msub><mi>r</mi><mtext>ACWI</mtext></msub><mo>≈</mo><mi>p</mi><msub><mi>r</mi><mtext>IVV</mtext></msub><mo>+</mo><mo>(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo>)</mo><msub><mi>r</mi><mtext>IXUS</mtext></msub></math><br>
 <math display="block"><msub><mi>w</mi><mtext>IVV</mtext></msub><mo>=</mo><mi>p</mi><mo>(</mo><mn>60</mn><mi>%</mi><mo>+</mo><mi>a</mi><mo>)</mo></math></div><p class="m">p é estimado todo mês por mínimos quadrados, com os 504 pregões anteriores.</p><p class="ex" id="e4" hidden></p></div></div>
-<div class="sinal" style="margin-bottom:0"><h3>Cota</h3><div><p>A cota rende a média ponderada dos ETFs. Entre dois rebalanceamentos os pesos variam com o mercado. No dia da troca, o custo é descontado sobre tudo o que foi comprado e vendido.</p></div>
+<div class="sinal" style="margin-bottom:0"><h3>Cota</h3><div><p>A cota rende a média ponderada dos ETFs. Entre dois rebalanceamentos os pesos variam com o mercado. No dia da troca, o custo é descontado sobre tudo o que foi comprado e vendido.</p><p>A cota pública vale 100 no fechamento de 4 de janeiro de 2027, quando a carteira é comprada. O custo dessa compra, de 0,10%, entra na primeira variação, em 5 de janeiro.</p></div>
 <div><div class="f"><math display="block"><msub><mi>C</mi><mi>t</mi></msub><mo>=</mo><msub><mi>C</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mrow><mo>(</mo><mn>1</mn><mo>+</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub><msub><mi>r</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo></mrow><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mn>0,001</mn><munder><mo>∑</mo><mi>i</mi></munder><mo>|</mo><mi>Δ</mi><msub><mi>w</mi><mi>i</mi></msub><mo>|</mo><mo>)</mo></mrow></math></div></div></div>
 </div></section>
+</div>
+
+<div class="aba" id="p-diario" hidden>
+<section class="band"><div class="in"><h1>Diário do fundo</h1>
+<p style="margin-top:14px">Estreia, rebalanceamentos, fechamentos de mês e movimentos fora do comum, na ordem em que acontecem. Cada registro sai dos dados da cota, por regras fixas.</p>
+<div class="per filtro" id="fil" role="group" aria-label="Tipo de registro"></div><div id="dia"></div></div></section>
+<section class="band pan"><div class="in two"><div><h2>Dados abertos</h2><p>Os mesmos números da página, prontos para planilhas e programas. São refeitos a cada atualização.</p></div>
+<div><table><tbody><tr><td><a href="dados/resumo.json">resumo.json</a></td><td>Retrato do dia e regras de uso</td></tr><tr><td><a href="dados/eventos.json">eventos.json</a></td><td>Todos os registros do diário</td></tr><tr class="pos"><td><a href="dados/cota.csv">cota.csv</a></td><td>Cota diária</td></tr><tr class="pos"><td><a href="dados/carteiras.csv">carteiras.csv</a></td><td>Pesos de cada mês</td></tr></tbody></table></div></div></section>
 </div>
 
 <div class="aba" id="p-backtest" hidden>
 <section class="band"><div class="in"><h1>Acima do benchmark, com risco controlado e método aberto</h1>
 <p style="margin-top:14px;font-size:18px" id="bres"></p>
-<h3 style="margin-top:34px">Fundo dividido pelo benchmark</h3><p class="m">Quando a linha sobe, o fundo ganha do benchmark. Começa em 100 e segue até hoje.</p>
+<p class="m">Tudo nesta aba é simulação com dados até 31 de dezembro de 2026. A cota pública, que começa em 4 de janeiro de 2027, fica na aba O fundo.</p>
+<div class="leg" style="margin-top:30px"><div><span><i style="background:var(--c2)"></i>Fundo</span><span><i style="background:var(--c1)"></i>Benchmark 60/40</span></div><div class="per" id="per" role="group" aria-label="Período do gráfico"></div></div>
+<svg class="ch" id="gc" role="img" aria-label="Backtest: cota do fundo e do benchmark"></svg><div class="tip" id="tc"></div>
+<h3 style="margin-top:34px">Fundo dividido pelo benchmark</h3><p class="m">Quando a linha sobe, o fundo ganha do benchmark. Começa em 100.</p>
 <svg class="ch" id="gr" role="img" aria-label="Razão entre a cota do fundo e a do benchmark"></svg><div class="tip" id="tr"></div></div></section>
+<section class="band pan"><div class="in two"><div><h2>Risco no backtest</h2><table><thead><tr><th>2010 a 2026</th><th>Fundo</th><th>Bench.</th></tr></thead><tbody id="rish"></tbody></table></div>
+<div><h2>Queda desde o pico</h2><svg class="ch" id="gq" role="img" aria-label="Backtest: queda do fundo e do benchmark desde o maior valor"></svg><div class="tip" id="tq"></div><p class="m peq">Pior fechamento de cada semana.</p><table><tbody id="relh"></tbody></table></div></div></section>
+<section class="band"><div class="in"><h2>Backtest mês a mês</h2><div class="scroll" tabindex="0" role="region" aria-label="Retorno mensal do backtest"><table class="men" id="menh"></table></div><p class="m peq" style="margin-top:10px">Retorno do fundo em %, já com custos de negociação.</p></div></section>
 <section class="band pan"><div class="in"><h2>Como o teste foi feito</h2>
-<div class="steps"><div><h3>1. Registro</h3><p>Cinco hipóteses, limites, custos e regra de aprovação foram escritos antes do teste.</p></div><div><h3>2. Escolha</h3><p>Só dados de 2005 a 2018. Para passar, o sinal precisava de information ratio acima de 0,20 e ganho nas duas metades.</p></div><div><h3>3. Conferência</h3><p>De 2019 em diante, aberto uma única vez. Exigia excesso positivo e tracking error de até 2%.</p></div><div><h3>4. Tempo real</h3><p>Sinais fixos desde 26 de dezembro de 2026. A cota diária é o teste que falta.</p></div></div>
+<div class="steps"><div><h3>1. Registro</h3><p>Cinco hipóteses, limites, custos e regra de aprovação foram escritos antes do teste.</p></div><div><h3>2. Escolha</h3><p>Só dados de 2005 a 2018. Para passar, o sinal precisava de information ratio acima de 0,20 e ganho nas duas metades.</p></div><div><h3>3. Conferência</h3><p>De 2019 em diante, aberto uma única vez. Exigia excesso positivo e tracking error de até 2%.</p></div><div><h3>4. Tempo real</h3><p>Sinais fixos desde 26 de dezembro de 2026. A cota pública, desde 4 de janeiro de 2027, é o teste que falta.</p></div></div>
 <h3 style="margin-top:36px">Os cinco sinais na fase de escolha</h3><div class="scroll"><table><thead><tr><th>Sinal</th><th>Excesso, % a.a.</th><th>IR</th><th>2005–11</th><th>2012–18</th><th>Resultado</th></tr></thead><tbody id="dev"></tbody></table></div></div></section>
 <section class="band sea"><div class="in two">
 <div><h2>Aprovado na regra que o fundo se impôs</h2>
@@ -149,13 +177,13 @@ li{margin-bottom:9px;max-width:70ch}ul{padding-left:20px;margin:0}
 <div class="scroll"><table><thead><tr><th>Variante</th><th>Excesso, % a.a.</th><th>Tracking error, %</th><th>t</th></tr></thead><tbody id="sen"></tbody></table></div></div></section>
 </div>
 </main>
-<footer class="band sea" style="padding-block:28px"><div class="in m"><p style="max-width:none;margin:0">Criado por <b>Eduardo Moreira</b>, 2026. <a href="https://github.com/Edu-Moreira/Projeto_Numenor">Código no GitHub</a>. Estudo com fins educacionais e de demonstração técnica. Rentabilidade simulada não garante resultado futuro. Númenor é criação de J.R.R. Tolkien; este projeto não tem ligação com os detentores dos direitos.</p></div></footer>
+<footer class="band sea" style="padding-block:28px"><div class="in m"><p style="max-width:none;margin:0">Criado por <b>Eduardo Moreira</b>, 2026. <a href="https://github.com/Edu-Moreira/Projeto_Numenor">Código no GitHub</a>. Estudo com fins educacionais e de demonstração técnica. Carteira simulada, sem captação: não é um fundo registrado, uma oferta nem recomendação de investimento. Rentabilidade simulada não garante resultado futuro. Númenor é criação de J.R.R. Tolkien; este projeto não tem ligação com os detentores dos direitos.</p></div></footer>
 <script>{
 const D=/*DADOS*/null,$=i=>document.getElementById(i);
 const n=(v,c=2)=>(Math.abs(v)<.5*10**-c?0:v).toLocaleString('pt-BR',{minimumFractionDigits:c,maximumFractionDigits:c}).replace('-','−');
 const s=(v,c=2)=>(v>=.5*10**-c?'+':'')+n(v,c),cor=v=>v<=-.005?' class="neg"':'';
 const M=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
-const dt=x=>{const[a,b,c]=x.split('-');return`${+c} ${M[b-1]} ${a}`},S=D.serie,U=S.at(-1);
+const dt=x=>{const[a,b,c]=x.split('-');return`${+c} ${M[b-1]} ${a}`},H=D.hist,S=H.serie,Y=D.vivo;
 
 // Gráfico de linhas: get() devolve as datas e as séries, e é relido a cada desenho
 const chart=(id,tip,H,get,cols,fmt,grid,dec=0)=>{const e=$(id);let W=0,x,y,ds,tt;
@@ -172,32 +200,39 @@ e.onpointermove=ev=>{if(!x)return;const z=tt[0]+(ev.clientX-e.getBoundingClientR
 e.onpointerleave=()=>{e.querySelector('.cur')?.setAttribute('visibility','hidden');if(ds)show(ds.length-1)};
 const ro=new ResizeObserver(()=>{if(e.clientWidth&&e.clientWidth!==W)draw()});ro.observe(e);return draw};
 
-// Lâmina
-$('cd').textContent=`Cota em ${dt(D.fim)}`;$('cota').textContent=n(U[1]);
-$('dia').textContent=`${s(D.rent[0][1])}% no dia`;
-$('mini').innerHTML=[1,2,3,8].map(i=>{const r=D.rent[i];return`<dt>${r[0]}</dt><dd>${i===8?n(r[4][0])+'% a.a.':s(r[1])+'%'}</dd>`}).join('');
-let P='Tudo',cache;const PS={'1A':1,'3A':3,'5A':5,'Tudo':0};
-const corte=()=>{if(cache)return cache;let a=S;if(PS[P]){const l=(+D.fim.slice(0,4)-PS[P])+D.fim.slice(4);let i=S.findIndex(r=>r[0]>l);a=S.slice(Math.max(0,i-1))}
-return cache={d:a.map(r=>r[0]),s:[a.map(r=>100*r[2]/a[0][2]),a.map(r=>100*r[1]/a[0][1])]}};
-const gc=chart('gc','tc',330,corte,['#8fd0e6','#ff8a63'],(i,g)=>`${dt(g.d[i])}: fundo ${n(g.s[1][i],1)}, benchmark ${n(g.s[0][i],1)}`,'#6f9ba0');
-const per=()=>{$('per').innerHTML=Object.keys(PS).map(k=>`<button aria-pressed="${k===P}">${k}</button>`).join('')};per();
-$('per').onclick=e=>{const b=e.target.closest('button');if(!b)return;P=b.textContent;cache=null;per();[...$('per').children].find(z=>z.textContent===P).focus();gc()};
-const V=D.vivo,vt=V.n?`Desde então, em ${V.n} ${V.n>1?'pregões':'pregão'} com os sinais já fixados, o fundo rendeu ${s(V.r[0])}%, o benchmark ${s(V.r[1])}% e uma carteira fixa com mais ações ${s(V.r[2])}%.${V.n<252?' Ainda é cedo para concluir algo.':''}`:'Dali em diante, os sinais estão fixos e o resultado passa a ser um teste real.';$('vivo').textContent=vt;
-const pa=(r,i)=>r[4]?` <span class="m">(${n(r[4][i],1)})</span>`:'';
-$('ren').innerHTML=D.rent.map(r=>`<tr><td>${r[0]}</td><td>${n(r[1])}${pa(r,0)}</td><td>${n(r[2])}${pa(r,1)}</td><td${cor(r[1]-r[2])}>${s(r[1]-r[2])}</td></tr>`).join('');
-const R=D.risco,rk=[['Volatilidade ao ano','vol','%'],['Sharpe','sharpe',''],['Sortino','sortino',''],['Maior queda','queda','%'],['VaR diário, 95%','var','%'],['Melhor mês','melhor','%'],['Pior mês','pior','%'],['Meses positivos','positivos','%',0]];
-$('ris').innerHTML=rk.map(([t,k,u,c=2])=>`<tr><td>${t}</td>${[R.ano[0],R.ano[1],R.todo[0],R.todo[1]].map(o=>`<td>${n(o[k],c)}${u}</td>`).join('')}</tr>`).join('');
-$('rel').innerHTML=[['Tracking error','te','%'],['Information ratio','ir',''],['Beta','beta',''],['Correlação','corr','',3],['Meses acima do benchmark','acima','%',0]].map(([t,k,u,c=2])=>`<tr><td>${t}</td><td>${n(D.rel.ano[k],c)}${u}</td><td>${n(D.rel.todo[k],c)}${u}</td></tr>`).join('')+`<tr><td>Giro por ano, compras mais vendas</td><td></td><td>${n(D.giro,0)}%</td></tr>`;
-const Q={d:S.map(r=>r[0]),s:[D.quedas[1],D.quedas[0]]};
-chart('gq','tq',240,()=>Q,['var(--c1)','var(--c2)'],i=>`${dt(Q.d[i])}: fundo ${n(Q.s[1][i],1)}%, benchmark ${n(Q.s[0][i],1)}%`,'var(--mute)');
-$('men').innerHTML=`<thead><tr><th>Ano</th>${M.map(m=>`<th>${m}</th>`).join('')}<th>Fundo</th><th>Bench.</th></tr></thead><tbody>`+D.mensal.map(([a,m,f,b])=>`<tr><td>${a}</td>${m.map(v=>v===null?'<td></td>':`<td${cor(v)}>${n(v,1)}</td>`).join('')}<td class="tot${f<0?' neg':''}">${n(f,1)}</td><td${cor(b)}>${n(b,1)}</td></tr>`).join('')+'</tbody>';
+// Abertura: contagem até a estreia ou cota pública
+const div=(k,v,mx,c=1)=>`<div class="row"><b>${k}</b><div class="ax"><i style="${v>=0?'left:50%;border-radius:0 4px 4px 0':'right:50%;border-radius:4px 0 0 4px'};width:${Math.abs(v)/mx*50}%;background:var(--c${v>=0?1:2})"></i></div><span>${s(v,c)}</span></div>`;
+const leg='<span><i style="background:#ff8a63"></i>Fundo</span><span><i style="background:#8fd0e6"></i>Benchmark</span>';
+if(!Y)$('painel').innerHTML=`<div class="nav"><h2>Cota inicial</h2><b>100,00</b><span>Estreia em 4 de janeiro de 2027</span><dl class="datas"><dt>31 dez 2026</dt><dd>Os sinais são calculados no fechamento.</dd><dt>4 jan 2027</dt><dd>A carteira é comprada, e a cota vale 100.</dd><dt>5 jan 2027</dt><dd>Sai a primeira variação.</dd></dl></div>`;
+else{$('painel').innerHTML=`<div class="nav"><h2>Cota em ${dt(Y.fim)}</h2><b>${n(Y.cota[0])}</b><span>${Y.n?`${s(Y.rent[0][1])}% no dia. Desde a estreia, ${s(Y.cota[0]-100)}%, contra ${s(Y.cota[1]-100)}% do benchmark.`:'A carteira foi comprada no fechamento. A primeira variação sai no próximo pregão.'}</span></div>`+(Y.n>1?`<div class="leg" style="margin-top:18px"><div>${leg}</div></div><svg class="ch" id="gv" role="img" aria-label="Cota pública do fundo e do benchmark"></svg><div class="tip" id="tv"></div>`:'');
+if(Y.n>1){const g={d:Y.serie.map(r=>r[0]),s:[Y.serie.map(r=>r[2]),Y.serie.map(r=>r[1])]},k=Math.max(...g.s.flat())-Math.min(...g.s.flat());chart('gv','tv',250,()=>g,['#8fd0e6','#ff8a63'],i=>`${dt(g.d[i])}: fundo ${n(g.s[1][i])}, benchmark ${n(g.s[0][i])}`,'#6f9ba0',k<4?1:0)}}
+const rk=[['Volatilidade ao ano','vol','%'],['Sharpe','sharpe',''],['Sortino','sortino',''],['Maior queda','queda','%'],['VaR diário, 95%','var','%'],['Melhor mês','melhor','%'],['Pior mês','pior','%'],['Meses positivos','positivos','%',0]];
+const lin=(R,l=rk)=>l.map(([t,k,u,c=2])=>`<tr><td>${t}</td>${R.map(o=>`<td>${n(o[k],c)}${u}</td>`).join('')}</tr>`).join('');
+const rl=[['Tracking error','te','%'],['Information ratio','ir',''],['Beta','beta',''],['Correlação','corr','',3],['Meses acima do benchmark','acima','%',0]];
+const men=L=>`<thead><tr><th>Ano</th>${M.map(m=>`<th>${m}</th>`).join('')}<th>Fundo</th><th>Bench.</th></tr></thead><tbody>`+L.map(([a,m,f,b])=>`<tr><td>${a}</td>${m.map(v=>v===null?'<td></td>':`<td${cor(v)}>${n(v,1)}</td>`).join('')}<td class="tot${f<0?' neg':''}">${n(f,1)}</td><td${cor(b)}>${n(b,1)}</td></tr>`).join('')+'</tbody>';
+if(Y&&Y.n){$('vivo').hidden=$('mesv').hidden=false;const pa=(r,i)=>r[4]?` <span class="m">(${n(r[4][i],1)})</span>`:'';
+$('ren').innerHTML=Y.rent.map(r=>`<tr><td>${r[0]}</td><td>${n(r[1])}${pa(r,0)}</td><td>${n(r[2])}${pa(r,1)}</td><td${cor(r[1]-r[2])}>${s(r[1]-r[2])}</td></tr>`).join('');
+const f=Y.rent.at(-1);$('renn').textContent=`Em %, com custos.${f[4]?' Entre parênteses, retorno ao ano.':''} Desde a estreia, uma carteira fixa com 64,5% em ações rendeu ${s(f[3])}%.${Y.n<252?` São ${Y.n} ${Y.n>1?'pregões':'pregão'}: ainda é cedo para concluir algo.`:''}`;
+const o=[['Sinais',Y.origem.sinais],['ETFs',Y.origem.troca_de_etfs],['Custos',Y.origem.custos]],mx=Math.max(.1,...o.map(z=>Math.abs(z[1])))*1.1;$('ori').innerHTML=o.map(z=>div(z[0],z[1],mx,2)).join('')+'<p class="m peq" style="margin-top:12px">Sinais: ter mais ou menos ações que o benchmark. ETFs: IVV e IXUS no lugar do ACWI. A soma dos dias pode diferir um pouco da diferença acumulada.</p>';
+$('ris').innerHTML=Y.risco?`<h2 style="margin-top:30px">Risco</h2><table><thead><tr><th>Desde a estreia</th><th>Fundo</th><th>Bench.</th></tr></thead><tbody>${lin(Y.risco,rk.slice(0,4))}<tr><td>Tracking error</td><td>${n(Y.rel.te)}%</td><td></td></tr></tbody></table>`:'<p class="m peq">As métricas de risco aparecem a partir de 21 pregões.</p>';
+$('menv').innerHTML=men(Y.mensal)}
 const cv=Object.entries(D.carteira),nm={ACWI:'Ações globais',IVV:'Ações dos EUA',IXUS:'Ações do resto do mundo',AGG:'Títulos dos EUA'};
-$('cartd').textContent=`Pesos do rebalanceamento de ${dt(D.decisao.execucao)}.`;
+$('cartd').textContent=Y?`Pesos do rebalanceamento de ${dt(D.decisao.execucao)}.`:`Última carteira do backtest, de ${dt(D.decisao.execucao)}. A primeira carteira do fundo sai em 4 de janeiro, com IVV e IXUS no lugar do ACWI.`;
 $('cart').innerHTML=cv.map(([k,v])=>`<div class="row"><b>${k}</b><div><i style="display:block;height:12px;border-radius:0 4px 4px 0;width:${v}%;background:var(--c1)"></i></div><span>${n(v,1)}%</span></div><p class="m" style="margin:0 0 6px 72px;font-size:15px">${nm[k]||''}</p>`).join('');
-const di=D.rent.at(-1);const an=D.mensal.filter(r=>r[2]>r[3]).length;$('fixa').textContent=`Desde 2010, o fundo rendeu ${n(di[4][0])}% ao ano, contra ${n(di[4][1])}% do benchmark, e ficou à frente em ${an} de ${D.mensal.length} anos. Tudo isso perto do benchmark, com tracking error de ${n(D.rel.todo.te)}% e hipóteses registradas antes de cada teste da versão atual.`;
+const m=D.m,pc=(v,c=2)=>n(100*v,c)+'%',an=H.mensal.filter(r=>r[2]>r[3]).length;
+$('fixa').textContent=`De 2010 a 2026, o fundo ficou à frente do benchmark em ${an} dos ${H.mensal.length} anos, sempre perto dele: o tracking error foi de ${pc(m.te)}. A diferença ainda não tem significância estatística, e é isso que a cota pública vai testar.`;
+$('bt3').innerHTML=[['Retorno ao ano',m.retorno_fundo,m.retorno_bench,2],['Volatilidade',m.vol_fundo,m.vol_bench,1],['Maior queda',m.queda_fundo,m.queda_bench,1]].map(r=>`<tr><td>${r[0]}</td><td>${pc(r[1],r[3])}</td><td>${pc(r[2],r[3])}</td></tr>`).join('');
+
+// Diário
+const E=D.eventos,ev=e=>`<article class="ev"><time datetime="${e.data}">${dt(e.data)}</time><div><h3>${e.titulo}</h3><p>${e.texto}</p></div></article>`;
+const vazio='<div class="ev"><time datetime="2027-01-04">4 jan 2027</time><div><h3>Estreia do Númenor</h3><p>O primeiro registro traz a carteira inicial e a nota de cada sinal.</p></div></div>';
+$('ult').innerHTML=E.length?E.slice(0,3).map(ev).join(''):vazio;
+const tp={Tudo:null,Meses:['mes'],Rebalanceamentos:['estreia','rebalanceamento'],Movimentos:['dia','queda','maxima','marca','vantagem']};let F='Tudo';
+const dia=()=>{const l=E.filter(e=>!tp[F]||tp[F].includes(e.tipo));$('dia').innerHTML=E.length?l.map(ev).join('')||'<p class="m" style="margin-top:16px">Nenhum registro deste tipo ainda.</p>':vazio;$('fil').hidden=!E.length;$('fil').innerHTML=Object.keys(tp).map(k=>`<button aria-pressed="${k===F}">${k}</button>`).join('')};dia();
+$('fil').onclick=e=>{const b=e.target.closest('button');if(!b)return;F=b.textContent;dia();[...$('fil').children].find(z=>z.textContent===F).focus()};
+if(!Y)document.querySelectorAll('.pos').forEach(e=>e.hidden=true);
 
 // Carteira
-const div=(k,v,mx,c=1)=>`<div class="row"><b>${k}</b><div class="ax"><i style="${v>=0?'left:50%;border-radius:0 4px 4px 0':'right:50%;border-radius:4px 0 0 4px'};width:${Math.abs(v)/mx*50}%;background:var(--c${v>=0?1:2})"></i></div><span>${s(v,c)}</span></div>`;
 const T=$('mes'),G=D.meses;T.max=G.length-1;T.value=T.max;
 const mes=()=>{const[d,a,x,z,te]=G[+T.value];$('qual').textContent=dt(d);$('tilt').innerHTML=div('Ações',a,10)+div('Títulos',-a,10);$('ic').innerHTML='<div>Momentum cruzado</div>'+div('',x,1,2)+'<div>Volatilidade</div>'+div('',z,1,2);$('te').innerHTML=`Tracking error previsto dos sinais: <b>${n(te)}%</b> ao ano`;T.setAttribute('aria-valuetext',dt(d))};
 T.oninput=mes;$('ant').onclick=()=>{T.stepDown();mes()};$('prox').onclick=()=>{T.stepUp();mes()};mes();
@@ -205,14 +240,23 @@ const A={d:G.map(g=>g[0]),s:[G.map(()=>60),G.map(g=>60+g[1])]};
 chart('ga','ta',260,()=>A,['var(--c1)','var(--c2)'],i=>`${dt(A.d[i])}: ${n(A.s[1][i],1)}% em ações`,'var(--mute)');
 
 // Estratégia: contas do último rebalanceamento
-const X=D.decisao,pc=(v,c=2)=>n(100*v,c)+'%',quando=dt(X.sinal);
+const X=D.decisao,quando=dt(X.sinal);
 $('e1').innerHTML=`<b>Em ${quando}:</b> ACWI ${pc(X.r12.ACWI)}, AGG ${pc(X.r12.AGG)}, SHY ${pc(X.r12.SHY)}. Nota s₁ = ${s(X.s1)}.`;
 $('e2').innerHTML=`<b>Em ${quando}:</b> σ histórica ${pc(X.vol_longa,1)} e σ₂₁ ${pc(X.vol_curta,1)}, ao ano. Nota s₂ = ${s(X.s2)}.`;
 $('e3').innerHTML=`<b>Em ${quando}:</b> τ = ${pc(X.tau,1)}, a₁ = ${s(100*X.parcelas[0])} e a₂ = ${s(100*X.parcelas[1])} pontos. O desvio final foi de ${s(100*X.desvio)} pontos: ${n(60+100*X.desvio,1)}% em ações e ${n(40-100*X.desvio,1)}% em títulos.`;
 if(X.peso_ivv!=null){$('e4').hidden=false;$('e4').innerHTML=`<b>Em ${quando}:</b> p = ${pc(X.peso_ivv,1)}.`}
 
 // Backtest
-const m=D.m;$('bres').textContent=`De 2010 a 2026, o fundo rendeu ${pc(m.retorno_fundo)} ao ano, contra ${pc(m.retorno_bench)} do benchmark, com tracking error de ${pc(m.te)}. Ficou à frente em ${D.mensal.filter(r=>r[0]<=2026&&r[2]>r[3]).length} dos 17 anos. O t da diferença é de ${n(m.t_stat)}: um começo favorável, ainda sem significância estatística, que a cota diária vai testar em tempo real.`;
+let P='Tudo',cache;const PS={'1A':1,'3A':3,'5A':5,'Tudo':0};
+const corte=()=>{if(cache)return cache;let a=S;if(PS[P]){const l=(+D.hist_fim.slice(0,4)-PS[P])+D.hist_fim.slice(4);let i=S.findIndex(r=>r[0]>l);a=S.slice(Math.max(0,i-1))}
+return cache={d:a.map(r=>r[0]),s:[a.map(r=>100*r[2]/a[0][2]),a.map(r=>100*r[1]/a[0][1])]}};
+const gc=chart('gc','tc',330,corte,['var(--c1)','var(--c2)'],(i,g)=>`${dt(g.d[i])}: fundo ${n(g.s[1][i],1)}, benchmark ${n(g.s[0][i],1)}`,'var(--mute)');
+const per=()=>{$('per').innerHTML=Object.keys(PS).map(k=>`<button aria-pressed="${k===P}">${k}</button>`).join('')};per();
+$('per').onclick=e=>{const b=e.target.closest('button');if(!b)return;P=b.textContent;cache=null;per();[...$('per').children].find(z=>z.textContent===P).focus();gc()};
+$('rish').innerHTML=lin(H.risco);$('relh').innerHTML=lin([H.rel],rl)+`<tr><td>Giro por ano, compras mais vendas</td><td>${n(H.giro,0)}%</td></tr>`;$('menh').innerHTML=men(H.mensal);
+const Q={d:S.map(r=>r[0]),s:[H.quedas[1],H.quedas[0]]};
+chart('gq','tq',240,()=>Q,['var(--c1)','var(--c2)'],i=>`${dt(Q.d[i])}: fundo ${n(Q.s[1][i],1)}%, benchmark ${n(Q.s[0][i],1)}%`,'var(--mute)');
+$('bres').textContent=`De 2010 a 2026, o fundo rendeu ${pc(m.retorno_fundo)} ao ano, contra ${pc(m.retorno_bench)} do benchmark, com tracking error de ${pc(m.te)}. Ficou à frente em ${an} dos ${H.mensal.length} anos. O t da diferença é de ${n(m.t_stat)}: um começo favorável, ainda sem significância estatística, que a cota diária vai testar em tempo real.`;
 const L={d:S.map(r=>r[0]),s:[S.map(r=>100*r[1]/r[2])]};chart('gr','tr',220,()=>L,['var(--c2)'],i=>`${dt(L.d[i])}: ${n(L.s[0][i],1)}`,'var(--mute)');
 $('dev').innerHTML=D.dev.map(([a,e,ir,p,q,ok])=>`<tr class="${ok?'on':''}"><td>${a}</td><td>${s(e)}</td><td>${n(ir)}</td><td>${s(p)}</td><td>${s(q)}</td><td>${ok?'Passou':'Não passou'}</td></tr>`).join('');
 $('dv').textContent=n(D.desvio,1);$('fat').innerHTML=D.fatias.map(([a,x,t,c])=>`<tr><td>${a}</td><td>${s(x)}</td><td>${n(t)}</td><td>${s(c)}</td></tr>`).join('');
@@ -226,6 +270,6 @@ const star=(R,k)=>{let d='';for(let i=0;i<180;i++){const a=i*Math.PI/90,t=Math.a
 $('logo').setAttribute('viewBox','0 0 100 100');$('logo').innerHTML=[[48,.6,3],[34,.5,2.4],[21,.34,2]].map(([r,k,w])=>`<path d="${star(r,k)}" fill="none" stroke="#f4f8f6" stroke-width="${w}"/>`).join('')+'<circle cx="50" cy="52" r="5" fill="#ff8a63"/>';
 
 // Abas: o endereço guarda a aba aberta
-const abas=['lamina','carteira','estrategia','backtest'],abrir=()=>{const h=location.hash.slice(1),a=abas.includes(h)?h:'lamina';abas.forEach(k=>$('p-'+k).hidden=k!==a);document.querySelectorAll('nav a').forEach(l=>l.hash==='#'+a?l.setAttribute('aria-current','page'):l.removeAttribute('aria-current'));scrollTo(0,0)};
+const abas=['lamina','carteira','estrategia','diario','backtest'],abrir=()=>{const h=location.hash.slice(1),a=abas.includes(h)?h:'lamina';abas.forEach(k=>$('p-'+k).hidden=k!==a);document.querySelectorAll('nav a').forEach(l=>l.hash==='#'+a?l.setAttribute('aria-current','page'):l.removeAttribute('aria-current'));scrollTo(0,0)};
 addEventListener('hashchange',abrir);abrir();
 }</script></body></html>

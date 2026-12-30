@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:                     # mudança no site vai ao ar sem esperar o próximo horário
     branches: [main]
-    paths: ["pagina/**", "PAGINA.py", "ATUALIZAR.py", ".github/workflows/atualizar-cota.yml"]
+    paths: ["pagina/**", "PAGINA.py", "DIVULGACAO.py", "IMAGENS.py", "ATUALIZAR.py", ".github/workflows/atualizar-cota.yml"]
 
 permissions:
   contents: read
@@ -33,15 +33,15 @@ jobs:
       - name: Acrescentar os pregões novos
         run: python -W ignore ATUALIZAR.py
       - name: Gerar a página
-        run: |
-          python PAGINA.py
-          mkdir site
-          cp fundo_numenor.html site/index.html
+        run: python PAGINA.py
+      - name: Gerar os cartões das postagens
+        continue-on-error: true   # sem imagem a cota e a página saem do mesmo jeito
+        run: python IMAGENS.py
       - name: Gravar a cota
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dados/cota.csv dados/carteiras.csv dados/decisoes.csv dados/decisao_atual.json
+          git add dados/cota.csv dados/carteiras.csv dados/decisoes.csv dados/decisao_atual.json dados/etfs.csv
           if git diff --cached --quiet; then
             echo "Nenhum pregão novo."
           else

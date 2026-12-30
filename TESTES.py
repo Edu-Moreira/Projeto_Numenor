@@ -14,9 +14,10 @@ os.environ.setdefault("MKL_NUM_THREADS", "1")
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
+import pandas as pd
 
 from config import BENCHMARK_PESOS
-from FUNDO import carregar_dados, simular, simular_v5
+from FUNDO import PASTA, carregar_dados, simular, simular_v5
 from TILT import ACOES, NUCLEO, Regras
 
 INICIO = "2018-12-31"
@@ -87,10 +88,35 @@ def testar_v4():
     print("ok  sem sinal, o fundo replica o benchmark")
 
 
+def testar_divulgacao():
+    """Finge que o fundo estreou em 02/01/2018 e confere a cota pública e os eventos."""
+    import DIVULGACAO as dv
+
+    ler = lambda n: pd.read_csv(PASTA / "dados" / n, index_col=0, parse_dates=True)
+    diario, carteiras, decisoes = ler("cota.csv")[:"2020-12-31"], ler("carteiras.csv"), ler("decisoes.csv")
+    real, dv.ESTREIA = dv.ESTREIA, pd.Timestamp("2018-01-02")
+    try:
+        antes, vivo = dv.separar(diario)
+        c = dv.cotas(vivo)
+        assert antes.index[-1].year == 2017 and tuple(c.iloc[0]) == (100, 100)
+        esperado = 100 * (1 - dv.CUSTO) * (1 + diario.loc[diario.index > dv.ESTREIA, "fundo"]).prod()
+        assert abs(c["fundo"].iloc[-1] - esperado) < 1e-8
+        print("ok  cota pública: começa em 100 e paga a montagem")
+
+        lista = dv.eventos(vivo, carteiras[:"2020-12-31"], decisoes)
+        corte = vivo[:CORTE]
+        curta = dv.eventos(corte, carteiras[:CORTE], decisoes)
+        limpa = lambda l: [{k: v for k, v in e.items() if k != "pode_mudar"} for e in l if e["data"] < "2020-03-31"]
+        assert limpa(lista) == limpa(curta) and len({e["id"] for e in lista}) == len(lista)
+        print("ok  diário: um evento passado não muda com o futuro")
+    finally:
+        dv.ESTREIA = real
+
+
 def main():
-    # Os dois testes não dependem um do outro
-    with ProcessPoolExecutor(max_workers=2) as pool:
-        for tarefa in [pool.submit(testar_v5), pool.submit(testar_v4)]:
+    # Os testes não dependem uns dos outros
+    with ProcessPoolExecutor(max_workers=3) as pool:
+        for tarefa in [pool.submit(t) for t in (testar_v5, testar_v4, testar_divulgacao)]:
             tarefa.result()
 
 

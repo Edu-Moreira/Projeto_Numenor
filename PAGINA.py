@@ -1,28 +1,29 @@
 """
-PAGINA: gera fundo_numenor.html com os resultados salvos em dados/.
+PAGINA: monta a pasta site/ com a página, os dados abertos e os cartões das postagens.
 
-A cota cresce todo dia. A pesquisa e a tabela de variantes são um retrato da
-data em que as regras foram fixadas.
+A cota pública começa em 100 no dia 04/01/2027 e cresce todo dia. O backtest vai até 2026 e
+não muda mais.
 
 Uso, depois de ATUALIZAR.py:
     python PAGINA.py
+    python IMAGENS.py     cartões em PNG, precisa do Chrome
 """
 import json
 
 import numpy as np
 import pandas as pd
 
+import DIVULGACAO as dv
 from config import BENCHMARK_PESOS
 from FUNDO import DIAS_UTEIS, LIVROS_V5, PASTA, metricas, queda_maxima
 
 FINAL = "Versão 5 (final)"
-AO_VIVO = "2026-12-26"                  # regras fixadas; daqui em diante é teste real
-BASE = pd.Timestamp("2009-12-31")       # cota 100
+BASE = pd.Timestamp("2009-12-31")       # cota 100 do backtest
 SERIES = ["fundo", "bench", "controle"]
 
 
-def ler(nome):
-    return pd.read_csv(PASTA / "dados" / nome, index_col=0, parse_dates=True)
+def ler(pasta, nome):
+    return pd.read_csv(pasta / nome, index_col=0, parse_dates=True)
 
 
 def acumulado(d):
@@ -30,22 +31,13 @@ def acumulado(d):
     return [100 * float((1 + d[c]).prod() - 1) for c in SERIES]
 
 
-def desde(diario, meses):
-    """Pregões dos últimos `meses`, contados da data da cota."""
-    return diario[diario.index > diario.index[-1] - pd.DateOffset(months=meses)]
-
-
-def rentabilidade(diario):
-    """Linhas da tabela de rentabilidade. Acima de um ano, também ao ano."""
-    fim = diario.index[-1]
-    trechos = [("No dia", diario.tail(1)),
-               ("No mês", diario.loc[f"{fim:%Y-%m}"]), ("No ano", diario.loc[f"{fim:%Y}"])]
-    trechos += [(f"{m} meses", desde(diario, m)) for m in (12, 24, 36, 60, 120)]
-    linhas = [[nome, *acumulado(d), None] for nome, d in trechos]
-    linhas.append(["Desde o início", *acumulado(diario), None])
-    for linha, d in zip(linhas[4:], [desde(diario, m) for m in (24, 36, 60, 120)] + [diario]):
+def rentabilidade(vivo):
+    """Linhas da tabela da cota pública. Acima de um ano, também ao ano."""
+    linhas = []
+    for nome, d in dv.periodos(vivo):
         anos = len(d) / DIAS_UTEIS
-        linha[-1] = [100 * float((1 + d[c]).prod() ** (1 / anos) - 1) for c in SERIES]
+        ao_ano = [100 * float((1 + d[c]).prod() ** (1 / anos) - 1) for c in SERIES] if anos > 1.05 else None
+        linhas.append([nome, *acumulado(d), ao_ano])
     return linhas
 
 
@@ -79,13 +71,13 @@ def tabela_mensal(diario):
              round(100 * f, 2), round(100 * b, 2)] for a, f, b in ano.itertuples()][::-1]
 
 
-def serie(diario):
-    """Cotas para os gráficos: diárias no último ano, semanais antes."""
+def serie(diario, base):
+    """Cotas para os gráficos: diárias nos últimos 13 meses, semanais antes."""
     cotas = 100 * (1 + diario[SERIES]).cumprod()
     corte = diario.index[-1] - pd.DateOffset(months=13)
     antes = cotas[cotas.index <= corte]
     antes = antes.groupby(antes.index.to_period("W-FRI")).tail(1)
-    junto = pd.concat([pd.DataFrame(100.0, index=[BASE], columns=SERIES), antes, cotas[cotas.index > corte]])
+    junto = pd.concat([pd.DataFrame(100.0, index=[base], columns=SERIES), antes, cotas[cotas.index > corte]])
     # Pior queda entre um ponto e o seguinte, para o gráfico não esconder o fundo do poço
     quedas = cotas[["fundo", "bench"]] / cotas[["fundo", "bench"]].cummax().clip(lower=100) - 1
     ponto = junto.index[junto.index.searchsorted(quedas.index)]
@@ -94,8 +86,25 @@ def serie(diario):
             [[round(v, 2) + 0.0 for v in quedas[c]] for c in ["fundo", "bench"]])
 
 
-def main():
-    diario, carteiras, decisoes = ler("cota.csv"), ler("carteiras.csv"), ler("decisoes.csv")
+def bloco(diario, base):
+    """Séries e métricas de um trecho: o backtest ou a cota pública."""
+    pontos, quedas = serie(diario, base)
+    mf, mb = por_mes(diario, "fundo"), por_mes(diario, "bench")
+    completo = len(diario) >= dv.MIN_RISCO
+    return {"serie": pontos, "quedas": quedas, "mensal": tabela_mensal(diario),
+            "risco": [risco(diario, mf, "fundo"), risco(diario, mb, "bench")] if completo else None,
+            "rel": relativo(diario, mf - mb) if completo else None,
+            "giro": 100 * float(diario["giro"].sum()) * DIAS_UTEIS / len(diario)}
+
+
+def gravar(caminho, dado):
+    caminho.write_text(json.dumps(dado, ensure_ascii=False, indent=1, allow_nan=False) + "\n",
+                       encoding="utf-8", newline="\n")
+
+
+def main(pasta=PASTA / "dados", site=PASTA / "site"):
+    diario, carteiras, decisoes = (ler(pasta, n) for n in ("cota.csv", "carteiras.csv", "decisoes.csv"))
+    decisao = json.loads((pasta / "decisao_atual.json").read_text(encoding="utf-8"))
     sens = pd.read_csv(PASTA / "dados" / "sensibilidade.csv")
     dev = pd.read_csv(PASTA / "dados" / "pesquisa_desenvolvimento.csv")
     # Na data da tabela de variantes, as duas saídas precisam dar o mesmo resultado
@@ -104,25 +113,25 @@ def main():
     if abs(final["excesso"] - metricas(ate)["excesso"]) > 5e-5:
         raise ValueError("Rode FUNDO.py e SENSIBILIDADE.py antes: resultados diferentes.")
 
+    antes, vivo = dv.separar(diario)
+    lista = dv.eventos(vivo, carteiras, decisoes)
     # Ações em ACWI até 2026; de 2027 em diante, em IVV e IXUS
     desvios = 1 - carteiras["AGG"] - BENCHMARK_PESOS["ACWI"]
+    m = metricas(ate)
     contra = metricas(ate.assign(bench=ate["controle"]))
     fatias = {"2010 a 2018, usado para escolher": ate[:"2018-12-31"],
               "2019 a 2026, conferência": ate["2019-01-01":], "2010 a 2026": ate}
-    ano, ao_vivo = desde(diario, 12), diario[AO_VIVO:]
-    mf, mb = por_mes(diario, "fundo"), por_mes(diario, "bench")
-    pontos, quedas = serie(diario)
+    publica = None
+    if vivo is not None:
+        publica = {"fim": f"{vivo.index[-1] if len(vivo) else dv.ESTREIA:%Y-%m-%d}", "n": len(vivo),
+                   "cota": [round(float(v), 4) for v in dv.cotas(vivo).iloc[-1]]}
+        if len(vivo):
+            publica |= {**bloco(vivo, dv.ESTREIA), "rent": rentabilidade(vivo), "origem": dv.origem(vivo)}
     dados = {
-        "fim": f"{diario.index[-1]:%Y-%m-%d}", "sens_fim": final["fim"],
-        "serie": pontos, "quedas": quedas, "rent": rentabilidade(diario), "mensal": tabela_mensal(diario),
-        "risco": {"ano": [risco(ano, mf[-12:], "fundo"), risco(ano, mb[-12:], "bench")],
-                  "todo": [risco(diario, mf, "fundo"), risco(diario, mb, "bench")]},
-        "rel": {"ano": relativo(ano, (mf - mb)[-12:]), "todo": relativo(diario, mf - mb)},
-        "giro": 100 * metricas(diario)["giro_anual"],
-        "vivo": {"n": len(ao_vivo), "r": acumulado(ao_vivo)},
-        "decisao": json.loads((PASTA / "dados" / "decisao_atual.json").read_text(encoding="utf-8")),
+        "estreia": f"{dv.ESTREIA:%Y-%m-%d}", "vivo": publica, "eventos": lista, "hist": bloco(antes, BASE),
+        "hist_fim": f"{antes.index[-1]:%Y-%m-%d}", "sens_fim": final["fim"], "decisao": decisao,
         # Aba do backtest: números congelados na data da pesquisa
-        "m": metricas(ate),
+        "m": m,
         "ctl": {**{k: metricas(ate.assign(fundo=ate["controle"]))[f"{k}_fundo"]
                    for k in ("queda", "vol", "sharpe")},
                 "contra": contra["excesso"], "t": contra["t_stat"]},
@@ -134,17 +143,38 @@ def main():
         "meses": [[f"{d:%Y-%m-%d}", round(100 * v, 1),
                    *(round(decisoes.at[d, c], 2) for c in LIVROS_V5),
                    round(100 * decisoes.at[d, "te"], 2)] for d, v in desvios.items()],
-        "carteira": {k: round(100 * v, 1) for k, v in
-                     carteiras.iloc[-1].sort_values(ascending=False).items() if v >= 0.0005},
+        "carteira": dv.lista_pesos(carteiras.iloc[-1]),
         "sens": [[r.variante, round(100 * r.excesso, 2), round(100 * r.te, 2), round(r.t, 2)]
                  for r in sens.itertuples()],
     }
-    modelo = (PASTA / "pagina" / "modelo.html").read_text(encoding="utf-8")
+    (site / "dados").mkdir(parents=True, exist_ok=True)
     texto = json.dumps(dados, ensure_ascii=False, separators=(",", ":"),
                        allow_nan=False).replace("<", "\\u003c")
-    destino = PASTA / "fundo_numenor.html"
-    destino.write_text(modelo.replace("/*DADOS*/null", texto), encoding="utf-8", newline="\n")
-    print(f"{destino.name}: {destino.stat().st_size / 1024:.0f} KB")
+    for origem, destino in (("modelo.html", "index.html"), ("cartao.html", "cartao.html")):
+        modelo = (PASTA / "pagina" / origem).read_text(encoding="utf-8")
+        (site / destino).write_text(modelo.replace("/*DADOS*/null", texto), encoding="utf-8", newline="\n")
+
+    # Dados abertos, para as postagens
+    etfs = ler(pasta, "etfs.csv") if vivo is not None else None
+    rv = None
+    if publica and publica.get("risco"):
+        limpo = lambda d: {k: round(v, 3) for k, v in d.items()}
+        rv = {"fundo": limpo(publica["risco"][0]), "benchmark": limpo(publica["risco"][1]), "relativo": limpo(publica["rel"])}
+    backtest = {"periodo": f"2010-01-04 a {final['fim']}", "retorno_ao_ano_fundo": round(100 * m["retorno_fundo"], 2),
+                "retorno_ao_ano_benchmark": round(100 * m["retorno_bench"], 2), "tracking_error": round(100 * m["te"], 2),
+                "maior_queda_fundo": round(100 * m["queda_fundo"], 1), "t_da_diferenca": round(m["t_stat"], 2),
+                "ressalva": "Uma carteira fixa com 64,5% em ações rendeu mais, e a diferença para o benchmark não é estatisticamente significativa."}
+    gravar(site / "dados" / "resumo.json", dv.resumo(vivo, carteiras, decisao, etfs, rv, lista, backtest))
+    gravar(site / "dados" / "eventos.json", lista)
+    if vivo is not None:
+        c = dv.cotas(vivo).round(4)
+        c.columns = ["cota_fundo", "cota_benchmark"]
+        c.join((100 * vivo[["fundo", "bench"]]).round(4).rename(columns={"fundo": "fundo_pct", "bench": "benchmark_pct"})
+               ).to_csv(site / "dados" / "cota.csv", index_label="data", lineterminator="\n")
+        w = carteiras[carteiras.index >= dv.ESTREIA]
+        (100 * w.loc[:, (w != 0).any()]).round(2).to_csv(site / "dados" / "carteiras.csv", index_label="data", lineterminator="\n")
+    print(f"site/: {'antes da estreia' if vivo is None else f'{len(vivo)} pregões, {len(lista)} eventos'}, "
+          f"página com {(site / 'index.html').stat().st_size / 1024:.0f} KB")
 
 
 if __name__ == "__main__":

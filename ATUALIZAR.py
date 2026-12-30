@@ -114,12 +114,20 @@ def atualizar(precos, cota, carteiras, decisoes):
     return nova, juntar(carteiras, cart, trava), juntar(decisoes, dec, trava), detalhe
 
 
+def retornos_dos_etfs(precos, desde="2026-12-31"):
+    """Variação diária de cada ETF, para explicar a cota pública."""
+    r = precos[["ACWI", "AGG", "IVV", "IXUS"]].pct_change(fill_method=None)
+    return r[r.index >= desde].rename_axis("data")
+
+
 def main():
     nomes = ["cota.csv", "carteiras.csv", "decisoes.csv"]
     ler = lambda n: pd.read_csv(PASTA / "dados" / n, index_col=0, parse_dates=True,
                                 float_precision="round_trip")
     tabelas = [ler(n) for n in nomes]
-    *novas, detalhe = atualizar(so_pregoes_fechados(baixar()), *tabelas)
+    precos = so_pregoes_fechados(baixar())
+    *novas, detalhe = atualizar(precos, *tabelas)
+    retornos_dos_etfs(precos).to_csv(PASTA / "dados" / "etfs.csv", lineterminator="\n")
     (PASTA / "dados" / "decisao_atual.json").write_text(
         json.dumps(detalhe, indent=1), encoding="utf-8", newline="\n")
     for nome, tabela in zip(nomes, novas):
